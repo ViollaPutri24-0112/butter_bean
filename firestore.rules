@@ -1,0 +1,198 @@
+rules_version = '2';
+
+// =====================================================================
+//  ATURAN KEAMANAN FIRESTORE - KILAP LAUNDRY + BUTTER & BEAN
+//  Kedua aplikasi memakai proyek Firebase yang sama, jadi aturannya
+//  digabung di satu file ini. Salin SEMUA isi file ini ke Firebase
+//  Console -> Firestore Database -> tab Rules, lalu klik Publish.
+//
+//  --- KILAP ---
+//  pelanggan : lihat & pesan order miliknya sendiri, batal sebelum dijemput
+//  kurir     : lihat semua order, ambil tugas, ubah status jemput/antar
+//  pemilik   : ADMIN - semua order, harga, zona, profil laundry, peran akun
+//
+//  --- BUTTER & BEAN (koleksi berawalan bb_) ---
+//  pembeli   : lihat menu, pesan, lihat pesanannya sendiri, poin & favorit
+//  admin     : semua pesanan, menu, voucher, profil kafe, peran akun
+//  Pemilik KILAP otomatis menjadi admin Butter & Bean.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function masuk() { return request.auth != null; }
+    function punyaAkun() {
+      return masuk() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function peran() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.peran;
+    }
+    function pemilik() { return punyaAkun() && peran() == 'pemilik'; }
+    function kasir() { return punyaAkun() && peran() == 'pemilik'; } // admin
+    function kurir() { return punyaAkun() && peran() == 'kurir'; }
+    function staf() { return kasir() || kurir(); }
+    function aktif() { return punyaAkun() && peran() != 'nonaktif'; }
+    function hanyaUbah(kolom) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(kolom);
+    }
+
+    // ---------- Akun ----------
+    match /users/{uid} {
+      allow read: if masuk() && (request.auth.uid == uid || pemilik());
+      allow create: if masuk() && request.auth.uid == uid
+                    && request.resource.data.peran == 'pelanggan';
+      allow update: if pemilik()
+                    || (masuk() && request.auth.uid == uid
+                        && hanyaUbah(['nama', 'wa', 'alamat', 'zonaNama']));
+      allow delete: if pemilik();
+    }
+
+    // ---------- Order ----------
+    match /order/{id} {
+      allow read: if staf()
+                  || (aktif() && resource.data.uidPelanggan == request.auth.uid);
+      allow create: if kasir()
+                    || (aktif()
+                        && request.resource.data.uidPelanggan == request.auth.uid
+                        && request.resource.data.status == 'jemput'
+                        && request.resource.data.get('diskonPersen', 0) <= 90);
+      allow update: if kasir()
+                    || (kurir() && hanyaUbah(['status', 'kurirUid', 'kurirNama', 'pembayaran',
+                                              'diambilPada', 'diubahOleh']))
+                    || (aktif() && resource.data.uidPelanggan == request.auth.uid
+                        && resource.data.status == 'jemput'
+                        && request.resource.data.status == 'batal'
+                        && hanyaUbah(['status', 'diubahOleh']))
+                    // pelanggan memberi bintang setelah cucian selesai
+                    || (aktif() && resource.data.uidPelanggan == request.auth.uid
+                        && resource.data.status == 'diambil'
+                        && request.resource.data.rating is int
+                        && request.resource.data.rating >= 1
+                        && request.resource.data.rating <= 5
+                        && hanyaUbah(['rating', 'ulasan', 'dinilaiPada']))
+                    // pelanggan menekan "Saya sudah bayar" (simulasi pembayaran online)
+                    || (aktif() && resource.data.uidPelanggan == request.auth.uid
+                        && resource.data.status in ['diterima', 'dicuci', 'siap', 'diantar']
+                        && request.resource.data.klaimJumlah is int
+                        && request.resource.data.klaimJumlah > 0
+                        && hanyaUbah(['klaimMetode', 'klaimJumlah', 'klaimPada']));
+      allow delete: if pemilik();
+
+      // ---------- Chat per pesanan ----------
+      // Pelanggan pemilik pesanan + admin & kurir boleh membaca dan mengirim.
+      match /chat/{pesan} {
+        function bolehChat() {
+          return staf()
+              || (aktif() && get(/databases/$(database)/documents/order/$(id)).data.uidPelanggan
+                             == request.auth.uid);
+        }
+        allow read: if bolehChat();
+        allow create: if bolehChat()
+                      && request.resource.data.uid == request.auth.uid
+                      && request.resource.data.teks is string
+                      && request.resource.data.teks.size() > 0
+                      && request.resource.data.teks.size() <= 500;
+        allow update, delete: if pemilik();
+      }
+    }
+
+    // ---------- Layanan, profil laundry, zona ----------
+    match /layanan/{id} {
+      allow read: if aktif();
+      allow write: if pemilik();
+    }
+    match /pengaturan/{id} {
+      allow read: if aktif();
+      allow write: if pemilik();
+    }
+    // Penghitung nomor order: semua akun aktif boleh menambah.
+    match /pengaturan/nomor {
+      allow read, write: if aktif();
+    }
+    // =================================================================
+    //  BUTTER & BEAN
+    // =================================================================
+    function bbAkun() {
+      return masuk() && exists(/databases/$(database)/documents/bb_akun/$(request.auth.uid));
+    }
+    function bbPeran() {
+      return get(/databases/$(database)/documents/bb_akun/$(request.auth.uid)).data.peran;
+    }
+    function bbAdmin() { return bbAkun() && bbPeran() == 'admin'; }
+    function bbAktif() { return bbAkun() && bbPeran() != 'nonaktif'; }
+
+    // ---------- Akun ----------
+    match /bb_akun/{uid} {
+      allow read: if masuk() && (request.auth.uid == uid || bbAdmin());
+      // Akun baru: pembeli. Pemilik KILAP boleh langsung jadi admin.
+      allow create: if masuk() && request.auth.uid == uid
+                    && request.resource.data.poin == 0
+                    && (request.resource.data.peran == 'pembeli'
+                        || (request.resource.data.peran == 'admin' && pemilik()));
+      allow update: if bbAdmin()
+                    || (masuk() && request.auth.uid == uid
+                        && (hanyaUbah(['nama', 'wa', 'alamat', 'favorit'])
+                            // menukar poin: hanya boleh berkurang
+                            || (hanyaUbah(['poin'])
+                                && request.resource.data.poin < resource.data.poin
+                                && request.resource.data.poin >= 0)
+                            // poin kembali saat pesanan dibatalkan
+                            || (hanyaUbah(['poin', 'refundPesanan']) && refundSah(uid))));
+      allow delete: if bbAdmin();
+    }
+
+    // Poin dikembalikan tepat sebesar poin yang dipakai pesanan yang
+    // sedang dibatalkan (baru -> batal) dalam penulisan yang sama.
+    function refundSah(uid) {
+      let id = request.resource.data.refundPesanan;
+      let sebelum = get(/databases/$(database)/documents/bb_pesanan/$(id)).data;
+      let sesudah = getAfter(/databases/$(database)/documents/bb_pesanan/$(id)).data;
+      return sebelum.uid == uid
+          && sebelum.status == 'baru'
+          && sesudah.status == 'batal'
+          && sebelum.poinDipakai > 0
+          && request.resource.data.poin == resource.data.poin + sebelum.poinDipakai;
+    }
+
+    // ---------- Pesanan ----------
+    match /bb_pesanan/{id} {
+      allow read: if bbAdmin() || (bbAktif() && resource.data.uid == request.auth.uid);
+      allow create: if bbAktif()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'baru'
+                    && request.resource.data.lunas == false
+                    && request.resource.data.diskonPersen <= 90;
+      allow update: if bbAdmin()
+                    || (bbAktif() && resource.data.uid == request.auth.uid
+                        && (
+                          // batal selama belum diproses
+                          (resource.data.status == 'baru'
+                            && request.resource.data.status == 'batal'
+                            && hanyaUbah(['status']))
+                          // "Saya sudah bayar" (simulasi)
+                          || (resource.data.status != 'batal'
+                            && resource.data.lunas == false
+                            && hanyaUbah(['klaimMetode', 'klaimJumlah', 'klaimPada']))
+                          // beri bintang setelah selesai
+                          || (resource.data.status == 'selesai'
+                            && hanyaUbah(['rating'])
+                            && request.resource.data.rating is int
+                            && request.resource.data.rating >= 1
+                            && request.resource.data.rating <= 5)
+                        ));
+      allow delete: if bbAdmin();
+    }
+
+    // ---------- Menu & pengaturan ----------
+    match /bb_menu/{id} {
+      allow read: if bbAktif();
+      allow write: if bbAdmin();
+    }
+    match /bb_pengaturan/{id} {
+      allow read: if bbAktif();
+      allow write: if bbAdmin();
+    }
+    match /bb_pengaturan/nomor {
+      allow read, write: if bbAktif();
+    }
+  }
+}

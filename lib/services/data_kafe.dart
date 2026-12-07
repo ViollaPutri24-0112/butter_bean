@@ -1,0 +1,323 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+
+import '../data/menu_awal.dart';
+import '../models/akun.dart';
+import '../models/menu.dart';
+import '../models/pengaturan.dart';
+import '../models/pesanan.dart';
+import '../theme/app_theme.dart' show rupiah;
+import '../widgets/ui_dasar.dart' show pesanGlobal;
+
+// =====================================================================
+//  DATA KAFE (Firestore, tersinkron langsung)
+//    bb_menu/{id}            menu roti, kue, minuman
+//    bb_pesanan/{id}         pesanan pembeli
+//    bb_pengaturan/umum      profil kafe, ongkir, voucher
+//    bb_pengaturan/nomor     penghitung nomor pesanan
+// =====================================================================
+
+/// Satu pemberitahuan di dalam aplikasi (lonceng 🔔).
+class Kabar {
+  final String teks;
+  final String pesananId;
+  final DateTime waktu;
+  Kabar(this.teks, this.pesananId) : waktu = DateTime.now();
+}
+
+class DataKafe extends ChangeNotifier {
+  DataKafe._();
+  static final DataKafe instance = DataKafe._();
+
+  final _db = FirebaseFirestore.instance;
+  CollectionReference<Map<String, dynamic>> get _menu => _db.collection('bb_menu');
+  CollectionReference<Map<String, dynamic>> get _pesanan => _db.collection('bb_pesanan');
+  DocumentReference<Map<String, dynamic>> get _umum => _db.collection('bb_pengaturan').doc('umum');
+  CollectionReference<Map<String, dynamic>> get _akun => _db.collection('bb_akun');
+
+  Pengaturan pengaturan = const Pengaturan();
+  List<Menu> menu = [];
+  List<Pesanan> pesanan = [];
+  bool siap = false;
+
+  final List<Kabar> kabar = [];
+  int belumDibaca = 0;
+  void tandaiDibaca() {
+    if (belumDibaca == 0) return;
+    belumDibaca = 0;
+    notifyListeners();
+  }
+
+  final Map<String, String> _jejak = {};
+  final List<StreamSubscription> _sub = [];
+  String? _uidAktif;
+  Akun? _akunAktif;
+  bool _sudahIsiMenu = false;
+  int _cobaUlang = 0;
+  bool _menungguUlang = false;
+
+  bool get _admin => _akunAktif?.admin ?? false;
+
+  // ------------------------------------------------------------------
+  //  Mulai / berhenti mendengarkan data
+  // ------------------------------------------------------------------
+  void mulai(Akun akun) {
+    final kunci = '${akun.uid}|${akun.admin}';
+    if (_sub.isNotEmpty && _uidAktif == kunci) {
+      _akunAktif = akun; // poin / favorit bisa berubah
+      return;
+    }
+    berhenti();
+    _akunAktif = akun;
+    _uidAktif = kunci;
+    final q = akun.admin ? _pesanan : _pesanan.where('uid', isEqualTo: akun.uid);
+
+    _sub.add(_umum.snapshots().listen((d) {
+      pengaturan = d.exists ? Pengaturan.dariMap(d.data()!) : const Pengaturan();
+      notifyListeners();
+    }, onError: _galat));
+
+    _sub.add(_menu.snapshots().listen((s) {
+      menu = s.docs.map((d) => Menu.dariMap(d.data(), id: d.id)).toList()
+        ..sort((a, b) {
+          final k = Kategori.semua.indexOf(a.kategori).compareTo(Kategori.semua.indexOf(b.kategori));
+          return k != 0 ? k : a.nama.compareTo(b.nama);
+        });
+      if (menu.isEmpty && _admin && !_sudahIsiMenu && !s.metadata.isFromCache) {
+        _sudahIsiMenu = true;
+        isiMenuBawaan();
+      }
+      // Menu di database masih kosong: pembeli tetap melihat menu bawaan.
+      if (menu.isEmpty && !_admin) menu = [...menuAwal];
+      _cobaUlang = 0;
+      notifyListeners();
+    }, onError: _galat));
+
+    _sub.add(q.snapshots().listen((s) {
+      pesanan = s.docs.map((d) => Pesanan.dariMap(d.data(), id: d.id)).toList()
+        ..sort((a, b) => b.dibuat.compareTo(a.dibuat));
+      _cekPerubahan(akun);
+      siap = true;
+      notifyListeners();
+    }, onError: _galat));
+  }
+
+  void berhenti() {
+    for (final s in _sub) {
+      s.cancel();
+    }
+    _sub.clear();
+    _akunAktif = null;
+    _uidAktif = null;
+    _jejak.clear();
+    kabar.clear();
+    belumDibaca = 0;
+    pesanan = [];
+    siap = false;
+  }
+
+  /// Gagal memuat (misal akun baru belum tersimpan): coba lagi otomatis.
+  void _galat(Object e) {
+    final a = _akunAktif;
+    if (a != null && _cobaUlang < 5) {
+      if (_menungguUlang) return;
+      _menungguUlang = true;
+      _cobaUlang++;
+      Future.delayed(Duration(seconds: _cobaUlang * 2), () {
+        _menungguUlang = false;
+        if (_akunAktif?.uid != a.uid) return;
+        _uidAktif = null;
+        mulai(a);
+      });
+      return;
+    }
+    pesanGlobal('Gagal memuat data: $e');
+  }
+
+  void _tulis(Future<void> f) {
+    f.catchError((Object e) => pesanGlobal('Gagal menyimpan: $e'));
+  }
+
+  // ------------------------------------------------------------------
+  //  Pemberitahuan saat status pesanan berubah
+  // ------------------------------------------------------------------
+  void _cekPerubahan(Akun akun) {
+    final awal = !siap;
+    final baru = <Kabar>[];
+    for (final p in pesanan) {
+      final jejak = '${p.status}|${p.klaimJumlah}';
+      final lama = _jejak[p.id];
+      _jejak[p.id] = jejak;
+      if (awal || lama == jejak) continue;
+      final teks = _teksKabar(p, akun, lama);
+      if (teks != null) baru.add(Kabar(teks, p.id));
+    }
+    if (baru.isEmpty) return;
+    kabar.insertAll(0, baru);
+    if (kabar.length > 30) kabar.removeRange(30, kabar.length);
+    belumDibaca += baru.length;
+    pesanGlobal(baru.first.teks);
+  }
+
+  String? _teksKabar(Pesanan p, Akun akun, String? lama) {
+    final statusLama = lama?.split('|').first;
+    final klaimLama = lama?.split('|').last;
+    if (akun.admin) {
+      if (lama == null && p.status == StatusPesanan.baru) {
+        return '🛎️ Pesanan baru ${p.kode} dari ${p.nama} · ${rupiah(p.total)}';
+      }
+      if (p.menungguKonfirmasi && klaimLama == '0') {
+        return '💳 ${p.nama} sudah bayar ${rupiah(p.klaimJumlah)} lewat ${p.klaimMetode} (${p.kode})';
+      }
+      return null;
+    }
+    if (statusLama == p.status) return null;
+    return switch (p.status) {
+      StatusPesanan.disiapkan => '👩‍🍳 Pesanan ${p.kode} sedang disiapkan',
+      StatusPesanan.siap => p.antar ? '📦 Pesanan ${p.kode} siap diantar' : '☕ Pesanan ${p.kode} siap diambil!',
+      StatusPesanan.diantar => '🛵 Pesanan ${p.kode} sedang diantar',
+      StatusPesanan.selesai => '✅ Pesanan ${p.kode} selesai. +${p.poinDidapat} poin!',
+      StatusPesanan.batal => '❌ Pesanan ${p.kode} dibatalkan',
+      _ => null,
+    };
+  }
+
+  // ------------------------------------------------------------------
+  //  Pesanan
+  // ------------------------------------------------------------------
+  Future<int> _ambilNomor() async {
+    final ref = _db.collection('bb_pengaturan').doc('nomor');
+    return _db.runTransaction<int>((tx) async {
+      final d = await tx.get(ref);
+      final n = (d.data()?['berikut'] as num?)?.toInt() ?? 1;
+      tx.set(ref, {'berikut': n + 1});
+      return n;
+    }).timeout(const Duration(seconds: 8));
+  }
+
+  /// Pembeli membuat pesanan dari isi keranjang.
+  Future<Pesanan> buatPesanan({
+    required Akun pembeli,
+    required List<ItemPesanan> items,
+    required String cara,
+    required String alamat,
+    required String metode,
+    required String catatan,
+    Promo? promo,
+    Hadiah? hadiah,
+  }) async {
+    final ref = _pesanan.doc();
+    final nomor = await _ambilNomor();
+    final p = Pesanan(
+      id: ref.id,
+      nomor: nomor,
+      uid: pembeli.uid,
+      nama: pembeli.nama,
+      wa: pembeli.wa,
+      items: items,
+      cara: cara,
+      alamat: cara == CaraAmbil.antar ? alamat.trim() : '',
+      ongkir: cara == CaraAmbil.antar ? pengaturan.ongkir : 0,
+      promoKode: promo?.kode ?? '',
+      diskonPersen: promo?.persen ?? 0,
+      potonganPoin: hadiah?.potongan ?? 0,
+      poinDipakai: hadiah?.poin ?? 0,
+      metode: metode,
+      catatan: catatan.trim(),
+      dibuat: DateTime.now(),
+    );
+    await ref.set(p.keMap());
+    // Poin yang ditukar langsung dikurangi.
+    if (hadiah != null) {
+      _tulis(_akun.doc(pembeli.uid).update({'poin': FieldValue.increment(-hadiah.poin)}));
+    }
+    return p;
+  }
+
+  /// Admin mengubah status. Saat selesai, poin pembeli ditambahkan.
+  void ubahStatus(Pesanan p, String status) {
+    final data = <String, dynamic>{'status': status};
+    if (status == StatusPesanan.batal && p.poinDipakai > 0 && p.status != StatusPesanan.batal) {
+      _tulis(_akun.doc(p.uid).update({'poin': FieldValue.increment(p.poinDipakai)}));
+    }
+    if (status == StatusPesanan.selesai) {
+      data['selesaiPada'] = DateTime.now().millisecondsSinceEpoch;
+      if (!p.poinDiberikan) {
+        data['poinDiberikan'] = true;
+        _tulis(_akun.doc(p.uid).update({'poin': FieldValue.increment(p.poinDidapat)}));
+      }
+    }
+    _tulis(_pesanan.doc(p.id).update(data));
+  }
+
+  /// Pembeli membatalkan pesanan yang belum diproses. Poin dikembalikan.
+  Future<void> batalkan(Pesanan p) async {
+    // Dikirim bersamaan supaya aturan keamanan bisa memastikan poin yang
+    // dikembalikan sama persis dengan poin yang dipakai pesanan ini.
+    final b = _db.batch();
+    b.update(_pesanan.doc(p.id), {'status': StatusPesanan.batal});
+    if (p.poinDipakai > 0) {
+      b.update(_akun.doc(p.uid), {'poin': FieldValue.increment(p.poinDipakai), 'refundPesanan': p.id});
+    }
+    await b.commit();
+  }
+
+  void tandaiLunas(Pesanan p, bool lunas) =>
+      _tulis(_pesanan.doc(p.id).update({'lunas': lunas, 'klaimJumlah': 0, 'klaimMetode': ''}));
+
+  Future<void> klaimBayar(Pesanan p, String metode) => _pesanan.doc(p.id).update({
+        'klaimMetode': metode,
+        'klaimJumlah': p.total,
+        'klaimPada': DateTime.now().millisecondsSinceEpoch,
+      });
+
+  void tolakKlaim(Pesanan p) => _tulis(_pesanan.doc(p.id).update({'klaimJumlah': 0, 'klaimMetode': ''}));
+
+  Future<void> beriNilai(Pesanan p, int bintang) =>
+      _pesanan.doc(p.id).update({'rating': bintang.clamp(1, 5)});
+
+  List<Pesanan> pesananAntara(DateTime mulai, DateTime akhir) => pesanan
+      .where((p) => p.status != StatusPesanan.batal && !p.dibuat.isBefore(mulai) && p.dibuat.isBefore(akhir))
+      .toList();
+
+  // ------------------------------------------------------------------
+  //  Menu & pengaturan (admin)
+  // ------------------------------------------------------------------
+  Future<void> isiMenuBawaan() async {
+    final b = _db.batch();
+    for (final m in menuAwal) {
+      b.set(_menu.doc(m.id), m.keMap());
+    }
+    await b.commit();
+  }
+
+  void simpanMenu(Menu m) {
+    final id = m.id.isEmpty ? _menu.doc().id : m.id;
+    _tulis(_menu.doc(id).set(m.keMap()));
+  }
+
+  void hapusMenu(Menu m) => _tulis(_menu.doc(m.id).delete());
+
+  void simpanPengaturan(Pengaturan p) => _tulis(_umum.set(p.keMap()));
+
+  Menu? cariMenu(String id) {
+    for (final m in menu) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+
+  /// Menu terlaris (dari pesanan yang tidak batal).
+  List<(String, int)> terlaris(List<Pesanan> daftar) {
+    final hitung = <String, int>{};
+    for (final p in daftar) {
+      for (final i in p.items) {
+        hitung[i.nama] = (hitung[i.nama] ?? 0) + i.jumlah;
+      }
+    }
+    final hasil = hitung.entries.map((e) => (e.key, e.value)).toList()..sort((a, b) => b.$2.compareTo(a.$2));
+    return hasil;
+  }
+}
