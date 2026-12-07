@@ -1,0 +1,27 @@
+FOTO MENU BUTTER & BEAN
+=======================
+
+Taruh foto menu di folder ini dengan nama file PERSIS seperti di bawah.
+Kalau fotonya belum ada, aplikasi otomatis menampilkan ilustrasi.
+Ukuran yang disarankan: kotak (persegi), sekitar 600 x 600 piksel, format .jpg.
+
+sampul.jpg  -> foto besar di halaman masuk (boleh foto suasana kafe)
+
+cappuccino.jpg          -> Cappuccino
+latte.jpg               -> Caffè Latte
+kopi-susu-aren.jpg      -> Es Kopi Susu Aren
+americano.jpg           -> Americano
+mocha.jpg               -> Caffè Mocha
+butter-latte.jpg        -> Butterscotch Latte
+matcha-latte.jpg        -> Matcha Latte
+cokelat.jpg             -> Cokelat Hangat
+teh-melati.jpg          -> Es Teh Melati
+croissant.jpg           -> Butter Croissant
+pain-chocolat.jpg       -> Croissant Cokelat
+roti-sobek.jpg          -> Roti Sobek Susu
+cinnamon-roll.jpg       -> Cinnamon Roll
+red-velvet.jpg          -> Red Velvet Cake
+cheesecake.jpg          -> Burnt Cheesecake
+tiramisu.jpg            -> Tiramisu
+donat-gula.jpg          -> Donat Gula
+kukis-cokelat.jpg       -> Kukis Choco Chip

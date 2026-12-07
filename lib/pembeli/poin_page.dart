@@ -55,7 +55,7 @@ class PoinPage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Poin kamu', style: Huruf.isi(13.5, warna: const Color(0xFFF2DCC4))),
+                      Text('Poin kamu', style: Huruf.isi(13.5, warna: const Color(0xFFFFF3E6))),
                       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                         AngkaNaik(poin,
                             style: Huruf.serif(48, warna: Colors.white), format: (n) => '$n'),
@@ -76,7 +76,7 @@ class PoinPage extends StatelessWidget {
                             value: v,
                             minHeight: 8,
                             backgroundColor: const Color(0x33FFFFFF),
-                            color: const Color(0xFFF2C98A),
+                            color: Colors.white,
                           ),
                         ),
                       ),

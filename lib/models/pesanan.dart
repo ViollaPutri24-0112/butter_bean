@@ -55,6 +55,7 @@ class ItemPesanan {
   final String menuId;
   final String nama;
   final String gambar;
+  final String foto;
 
   /// Harga satu porsi, sudah termasuk tambahan (ukuran, susu, ekstra).
   final int harga;
@@ -68,6 +69,7 @@ class ItemPesanan {
     required this.menuId,
     required this.nama,
     required this.gambar,
+    this.foto = '',
     required this.harga,
     required this.jumlah,
     this.pilihan = '',
@@ -83,6 +85,7 @@ class ItemPesanan {
         menuId: menuId,
         nama: nama,
         gambar: gambar,
+        foto: foto,
         harga: harga,
         jumlah: jumlah ?? this.jumlah,
         pilihan: pilihan,
@@ -93,6 +96,7 @@ class ItemPesanan {
         'menuId': menuId,
         'nama': nama,
         'gambar': gambar,
+        'foto': foto,
         'harga': harga,
         'jumlah': jumlah,
         'pilihan': pilihan,
@@ -103,6 +107,7 @@ class ItemPesanan {
         menuId: m['menuId'] as String? ?? '',
         nama: m['nama'] as String? ?? '',
         gambar: m['gambar'] as String? ?? '',
+        foto: m['foto'] as String? ?? '',
         harga: (m['harga'] as num?)?.toInt() ?? 0,
         jumlah: (m['jumlah'] as num?)?.toInt() ?? 1,
         pilihan: m['pilihan'] as String? ?? '',

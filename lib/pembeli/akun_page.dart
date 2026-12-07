@@ -37,20 +37,20 @@ class AkunPage extends StatelessWidget {
                 child: Row(children: [
                   CircleAvatar(
                     radius: 32,
-                    backgroundColor: const Color(0xFFF2C98A),
-                    child: Text(a.inisial, style: Huruf.serif(30, warna: const Color(0xFF3B2418))),
+                    backgroundColor: Colors.white,
+                    child: Text(a.inisial, style: Huruf.serif(30, warna: const Color(0xFFD65F1C))),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(a.nama, style: Huruf.isi(19, tebal: FontWeight.w700, warna: Colors.white)),
-                      Text(a.email, style: Huruf.isi(13, warna: const Color(0xFFF2DCC4))),
+                      Text(a.email, style: Huruf.isi(13, warna: const Color(0xFFFFF3E6))),
                       const SizedBox(height: 6),
                       Row(children: [
                         const Icon(Icons.stars_rounded, size: 16, color: Color(0xFFF2C98A)),
                         const SizedBox(width: 4),
                         Text('${a.poin} poin',
-                            style: Huruf.isi(13, tebal: FontWeight.w700, warna: const Color(0xFFF2C98A))),
+                            style: Huruf.isi(13, tebal: FontWeight.w700, warna: Colors.white)),
                       ]),
                     ]),
                   ),
@@ -127,7 +127,7 @@ class _Grup extends StatelessWidget {
         decoration: BoxDecoration(
           color: Warna.kartu,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Warna.garis),
+          boxShadow: bayangLembut,
         ),
         child: Column(children: children),
       );

@@ -153,7 +153,7 @@ class _BilahStatusState extends State<_BilahStatus> {
                 children: [
                   Text(jam,
                       style: const TextStyle(
-                          fontFamily: 'Jakarta', fontSize: 12.5, fontWeight: FontWeight.w700, color: warna)),
+                          fontFamily: 'Poppins', fontSize: 12.5, fontWeight: FontWeight.w700, color: warna)),
                   const Spacer(),
                   const Icon(Icons.signal_cellular_alt_rounded, size: 14, color: warna),
                   const SizedBox(width: 4),
@@ -183,7 +183,7 @@ class _TombolMode extends StatelessWidget {
           foregroundColor: Colors.white,
           icon: Icon(hp ? Icons.laptop_rounded : Icons.phone_android_rounded),
           label: Text(hp ? 'Tampilan laptop' : 'Tampilan HP',
-              style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w700)),
+              style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700)),
         ),
       );
 }

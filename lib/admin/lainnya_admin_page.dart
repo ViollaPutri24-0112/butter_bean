@@ -40,7 +40,7 @@ class LainnyaAdminPage extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(p.namaKafe, style: Huruf.serif(26, warna: Colors.white)),
-                    Text('Buka ${p.jamBuka}', style: Huruf.isi(13, warna: const Color(0xFFF2DCC4))),
+                    Text('Buka ${p.jamBuka}', style: Huruf.isi(13, warna: const Color(0xFFFFF3E6))),
                   ]),
                 ),
                 IconButton(
@@ -275,7 +275,7 @@ class _Grup extends StatelessWidget {
         decoration: BoxDecoration(
           color: Warna.kartu,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Warna.garis),
+          boxShadow: bayangLembut,
         ),
         child: Column(children: children),
       );
@@ -319,7 +319,7 @@ class KelolaAkunPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Warna.kartu,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Warna.garis),
+                  boxShadow: bayangLembut,
                 ),
                 child: Row(children: [
                   CircleAvatar(

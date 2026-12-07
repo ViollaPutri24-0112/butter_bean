@@ -65,6 +65,7 @@ class _PerkenalanPageState extends State<PerkenalanPage> {
 
   Widget _ilustrasi(int i) {
     final gambar = [Gambar.kopiPanas, Gambar.croissant, Gambar.esKopi][i];
+    final foto = ['cappuccino.jpg', 'croissant.jpg', 'kopi-susu-aren.jpg'][i];
     final lencana = [Icons.coffee_rounded, Icons.bakery_dining_rounded, Icons.stars_rounded][i];
     return SizedBox(
       width: 210,
@@ -80,7 +81,7 @@ class _PerkenalanPageState extends State<PerkenalanPage> {
           ),
           Padding(
             padding: const EdgeInsets.all(14),
-            child: ClipOval(child: GambarMenu(gambar, ukuran: 182, radius: 100, hidup: true)),
+            child: ClipOval(child: GambarMenu(gambar, foto: foto, ukuran: 182, radius: 100, hidup: true)),
           ),
           Positioned(
             right: 8,
@@ -100,83 +101,58 @@ class _PerkenalanPageState extends State<PerkenalanPage> {
   @override
   Widget build(BuildContext context) {
     final terakhir = _posisi > _slide.length - 1.5;
+    final sekarang = _posisi.round();
     return Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Column(
-            children: [
-              // ---------- Bagian atas: latar toska melengkung + ilustrasi ----------
-              Expanded(
-                flex: 6,
-                child: ClipPath(
-                  clipper: const OmbakClipper(tinggi: 60),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF8A5A40), Color(0xFF5B3A29), Color(0xFF3B2418)],
-                      ),
-                    ),
-                    child: Stack(
-                      children: [
-                        const Positioned.fill(child: LatarBiji(jumlah: 14)),
-                        SafeArea(
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
-                                child: Row(
-                                  children: [
-                                    const LogoKafe(ukuran: 26, warna: Colors.white),
-                                    const Spacer(),
-                                    if (!terakhir)
-                                      TextButton(
-                                        onPressed: StatusPerkenalan.instance.selesai,
-                                        child: Text('Lewati',
-                                            style: Huruf.isi(14, tebal: FontWeight.w600, warna: Colors.white)),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              Expanded(
-                                child: PageView.builder(
-                                  controller: _halaman,
-                                  itemCount: _slide.length,
-                                  itemBuilder: (context, i) {
-                                    // ilustrasi mengecil & memudar saat digeser
-                                    final jarak = (_posisi - i).abs().clamp(0.0, 1.0);
-                                    return Opacity(
-                                      opacity: 1 - jarak * 0.6,
-                                      child: Transform.scale(
-                                        scale: 1 - jarak * 0.25,
-                                        child: Center(child: _ilustrasi(i)),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(height: 40),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // ---------- Bagian bawah: judul, keterangan, titik, tombol ----------
-              Expanded(
-                flex: 4,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 8, 28, 28),
+      body: Container(
+        decoration: gradasiKopi(radius: 0),
+        child: Stack(
+          children: [
+            const Positioned.fill(child: LatarBiji(jumlah: 16)),
+            SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // ---------- Logo & Lewati ----------
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 10, 10, 0),
+                        child: Row(children: [
+                          const LogoKafe(ukuran: 26, warna: Colors.white),
+                          const Spacer(),
+                          AnimatedOpacity(
+                            opacity: terakhir ? 0 : 1,
+                            duration: const Duration(milliseconds: 250),
+                            child: TextButton(
+                              onPressed: terakhir ? null : StatusPerkenalan.instance.selesai,
+                              child: Text('Lewati',
+                                  style: Huruf.isi(14, tebal: FontWeight.w600, warna: const Color(0xFFFFF3E6))),
+                            ),
+                          ),
+                        ]),
+                      ),
+
+                      // ---------- Gambar besar bergeser ----------
                       Expanded(
+                        child: PageView.builder(
+                          controller: _halaman,
+                          itemCount: _slide.length,
+                          itemBuilder: (context, i) {
+                            final jarak = (_posisi - i).abs().clamp(0.0, 1.0);
+                            return Opacity(
+                              opacity: 1 - jarak * 0.6,
+                              child: Transform.scale(
+                                scale: 1 - jarak * 0.25,
+                                child: Center(child: _ilustrasi(i)),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+
+                      // ---------- Judul & keterangan ----------
+                      SizedBox(
+                        height: 150,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 350),
                           transitionBuilder: (c, a) => FadeTransition(
@@ -186,67 +162,73 @@ class _PerkenalanPageState extends State<PerkenalanPage> {
                               child: c,
                             ),
                           ),
-                          child: Column(
-                            key: ValueKey(_posisi.round()),
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(_slide[_posisi.round()].$1, style: Huruf.judul(34)),
+                          child: Padding(
+                            key: ValueKey(sekarang),
+                            padding: const EdgeInsets.symmetric(horizontal: 30),
+                            child: Column(children: [
+                              Text(_slide[sekarang].$1,
+                                  textAlign: TextAlign.center, style: Huruf.serif(32, warna: Colors.white)),
                               const SizedBox(height: 10),
-                              Text(_slide[_posisi.round()].$2,
-                                  style: Huruf.isi(15.5, warna: Warna.abu, tinggi: 1.5)),
-                            ],
+                              Text(_slide[sekarang].$2,
+                                  textAlign: TextAlign.center,
+                                  style: Huruf.isi(15, warna: const Color(0xFFFFF3E6), tinggi: 1.5)),
+                            ]),
                           ),
                         ),
                       ),
-                      Row(
-                        children: [
-                          // titik penanda slide
-                          for (var i = 0; i < _slide.length; i++)
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              margin: const EdgeInsets.only(right: 6),
-                              width: _posisi.round() == i ? 26 : 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: _posisi.round() == i ? Warna.kopi : Warna.garis,
-                                borderRadius: BorderRadius.circular(8),
+
+                      // ---------- Titik & tombol pil ----------
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(28, 6, 28, 26),
+                        child: Column(children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (var i = 0; i < _slide.length; i++)
+                                AnimatedContainer(
+                                  duration: const Duration(milliseconds: 300),
+                                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                                  width: sekarang == i ? 28 : 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: sekarang == i ? Colors.white : const Color(0x55FFFFFF),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 22),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 56,
+                            child: FilledButton(
+                              onPressed: terakhir
+                                  ? StatusPerkenalan.instance.selesai
+                                  : () => _halaman.nextPage(
+                                      duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: const Color(0xFFD65F1C),
+                                shape: const StadiumBorder(),
+                              ),
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 250),
+                                child: Text(
+                                  terakhir ? 'Mulai pesan ☕' : 'Lanjut',
+                                  key: ValueKey(terakhir),
+                                  style: Huruf.isi(16.5, tebal: FontWeight.w700, warna: const Color(0xFFD65F1C)),
+                                ),
                               ),
                             ),
-                          const Spacer(),
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            child: terakhir
-                                ? FilledButton(
-                                    key: const ValueKey('mulai'),
-                                    onPressed: StatusPerkenalan.instance.selesai,
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: Warna.kopi,
-                                      shape: const StadiumBorder(),
-                                      padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
-                                      textStyle: Huruf.isi(16, tebal: FontWeight.w700),
-                                    ),
-                                    child: const Text('Mulai Sekarang'),
-                                  )
-                                : IconButton.filled(
-                                    key: const ValueKey('lanjut'),
-                                    onPressed: () => _halaman.nextPage(
-                                        duration: const Duration(milliseconds: 450),
-                                        curve: Curves.easeOutCubic),
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: Warna.kopi,
-                                      fixedSize: const Size(60, 60),
-                                    ),
-                                    icon: const Icon(Icons.arrow_forward_rounded, color: Colors.white),
-                                  ),
                           ),
-                        ],
+                        ]),
                       ),
                     ],
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

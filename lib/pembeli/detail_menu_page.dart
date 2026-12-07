@@ -70,6 +70,7 @@ class _DetailMenuPageState extends State<DetailMenuPage> {
       menuId: m.id,
       nama: m.nama,
       gambar: m.gambar,
+      foto: m.foto,
       harga: _hargaSatu,
       jumlah: _jumlah,
       pilihan: _ringkasan,
@@ -135,16 +136,18 @@ class _DetailMenuPageState extends State<DetailMenuPage> {
                       Padding(padding: const EdgeInsets.only(right: 14), child: TombolFavorit(m.id, ukuran: 22)),
                     ],
                     flexibleSpace: FlexibleSpaceBar(
-                      background: Container(
-                        color: Warna.kopiMuda,
-                        alignment: Alignment.bottomCenter,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
-                          child: SizedBox(
-                            width: 250,
-                            height: 250,
-                            child: CustomPaint(
-                                painter: LukisMenu(m.gambar, 0, piring: true)),
+                      background: FotoMenu(
+                        m.foto.isEmpty ? '-' : m.foto,
+                        cadangan: Container(
+                          color: Warna.kopiMuda,
+                          alignment: Alignment.bottomCenter,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: SizedBox(
+                              width: 250,
+                              height: 250,
+                              child: CustomPaint(painter: LukisMenu(m.gambar, 0, piring: true)),
+                            ),
                           ),
                         ),
                       ),

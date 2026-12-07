@@ -169,7 +169,7 @@ class DetailPesananPage extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        GambarMenu(i.gambar, ukuran: 46, radius: 12),
+                        GambarMenu(i.gambar, foto: i.foto, ukuran: 46, radius: 12),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -237,7 +237,7 @@ class _Kotak extends StatelessWidget {
         decoration: BoxDecoration(
           color: Warna.kartu,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Warna.garis),
+          boxShadow: bayangLembut,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
       );

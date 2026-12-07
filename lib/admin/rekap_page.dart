@@ -116,7 +116,7 @@ class _RekapPageState extends State<RekapPage> {
                 clipBehavior: Clip.antiAlias,
                 decoration: gradasiKopi(radius: 24),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Pendapatan (lunas)', style: Huruf.isi(13, warna: const Color(0xFFF2DCC4))),
+                  Text('Pendapatan (lunas)', style: Huruf.isi(13, warna: const Color(0xFFFFF3E6))),
                   AngkaNaik(pendapatan, style: Huruf.serif(36, warna: Colors.white)),
                   const SizedBox(height: 12),
                   Row(children: [
@@ -138,7 +138,7 @@ class _RekapPageState extends State<RekapPage> {
               decoration: BoxDecoration(
                 color: Warna.kartu,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Warna.garis),
+                boxShadow: bayangLembut,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -185,7 +185,7 @@ class _RekapPageState extends State<RekapPage> {
                   decoration: BoxDecoration(
                     color: Warna.kartu,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Warna.garis),
+                    boxShadow: bayangLembut,
                   ),
                   child: Row(children: [
                     CircleAvatar(
@@ -247,7 +247,7 @@ class _Kecil extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: Huruf.isi(11.5, warna: const Color(0xFFF2DCC4))),
+          Text(label, style: Huruf.isi(11.5, warna: const Color(0xFFFFF3E6))),
           Text(nilai, style: Huruf.isi(15, tebal: FontWeight.w700, warna: Colors.white)),
         ]),
       );

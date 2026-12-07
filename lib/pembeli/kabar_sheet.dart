@@ -50,7 +50,7 @@ void bukaKabar(BuildContext context) {
                 decoration: BoxDecoration(
                   color: Warna.kartu,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Warna.garis),
+                  boxShadow: bayangLembut,
                 ),
                 child: ListTile(
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

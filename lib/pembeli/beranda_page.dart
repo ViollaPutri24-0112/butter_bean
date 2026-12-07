@@ -181,11 +181,12 @@ class BerandaPage extends StatelessWidget {
                               width: 76,
                               child: Column(children: [
                                 Container(
+                                  padding: const EdgeInsets.all(4),
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: Warna.garis),
+                                    color: Warna.pastel[i % Warna.pastel.length],
                                   ),
-                                  child: ClipOval(child: GambarMenu(_ikonKategori[k]!, ukuran: 60, radius: 30)),
+                                  child: ClipOval(child: GambarMenu(_ikonKategori[k]!, ukuran: 56, radius: 28)),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(k, style: Huruf.isi(12, tebal: FontWeight.w600)),
@@ -320,7 +321,7 @@ class _BannerPromoState extends State<_BannerPromo> with SingleTickerProviderSta
               Text('Diskon ${p.persen}%', style: Huruf.serif(30, warna: Colors.white)),
               Text(
                 p.minimal > 0 ? 'Min. belanja ${rupiah(p.minimal)}' : 'Untuk semua menu',
-                style: Huruf.isi(12.5, warna: const Color(0xFFF2DCC4)),
+                style: Huruf.isi(12.5, warna: const Color(0xFFFFF3E6)),
               ),
               const Spacer(),
               Berdenyut(
@@ -331,14 +332,14 @@ class _BannerPromoState extends State<_BannerPromo> with SingleTickerProviderSta
                   },
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF3B2418),
+                    foregroundColor: const Color(0xFFD65F1C),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     minimumSize: Size.zero,
                     shape: const StadiumBorder(),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Text('Pesan sekarang',
-                        style: Huruf.isi(13, tebal: FontWeight.w700, warna: const Color(0xFF3B2418))),
+                        style: Huruf.isi(13, tebal: FontWeight.w700, warna: const Color(0xFFD65F1C))),
                     const SizedBox(width: 4),
                     const Icon(Icons.arrow_forward_rounded, size: 16),
                   ]),

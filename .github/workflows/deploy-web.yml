@@ -46,9 +46,9 @@ jobs:
           p = 'web/index.html'
           s = open(p).read()
           muat = '''<style>
-            html,body{margin:0;background:#4A2C21}
+            html,body{margin:0;background:#F58F3B}
             #memuat{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
-              justify-content:center;gap:18px;background:linear-gradient(135deg,#8A5A40,#4A2C21 60%,#2A1810);
+              justify-content:center;gap:18px;background:linear-gradient(135deg,#FFB45E,#F58F3B 60%,#EC6F2D);
               color:#fff;font-family:Georgia,serif;transition:opacity .4s;z-index:9}
             #memuat b{font-size:36px;letter-spacing:3px;font-weight:400}
             #memuat i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.3);
@@ -60,7 +60,7 @@ jobs:
           s = s.replace('<body>', '<body>\n' + muat, 1)
           open(p, 'w').write(s)
           PY
-          sed -i 's/"name": "[^"]*"/"name": "Butter \& Bean"/; s/"short_name": "[^"]*"/"short_name": "Butter \& Bean"/; s/"theme_color": "[^"]*"/"theme_color": "#4A2C21"/; s/"background_color": "[^"]*"/"background_color": "#4A2C21"/' web/manifest.json
+          sed -i 's/"name": "[^"]*"/"name": "Butter \& Bean"/; s/"short_name": "[^"]*"/"short_name": "Butter \& Bean"/; s/"theme_color": "[^"]*"/"theme_color": "#F58F3B"/; s/"background_color": "[^"]*"/"background_color": "#F58F3B"/' web/manifest.json
 
       - name: Rakit versi web
         run: |

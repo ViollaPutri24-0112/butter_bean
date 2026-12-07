@@ -44,6 +44,12 @@ class Menu {
   final int harga;
   final String deskripsi;
   final String gambar;
+
+  /// Foto asli (opsional):
+  ///  - link internet, misal https://images.unsplash.com/...  atau
+  ///  - nama file di folder assets/menu/, misal "latte.jpg".
+  /// Kalau kosong / gagal dimuat, yang tampil ilustrasi [gambar].
+  final String foto;
   final bool populer;
   final bool tersedia;
 
@@ -54,6 +60,7 @@ class Menu {
     required this.harga,
     this.deskripsi = '',
     this.gambar = Gambar.kopiPanas,
+    this.foto = '',
     this.populer = false,
     this.tersedia = true,
   });
@@ -66,6 +73,7 @@ class Menu {
         'harga': harga,
         'deskripsi': deskripsi,
         'gambar': gambar,
+        'foto': foto,
         'populer': populer,
         'tersedia': tersedia,
       };
@@ -77,6 +85,8 @@ class Menu {
         harga: (m['harga'] as num?)?.toInt() ?? 0,
         deskripsi: m['deskripsi'] as String? ?? '',
         gambar: m['gambar'] as String? ?? Gambar.kopiPanas,
+        // Menu lama yang belum punya kolom foto: coba file assets/menu/<id>.jpg
+        foto: m['foto'] as String? ?? '$id.jpg',
         populer: m['populer'] as bool? ?? false,
         tersedia: m['tersedia'] as bool? ?? true,
       );
@@ -87,6 +97,7 @@ class Menu {
     int? harga,
     String? deskripsi,
     String? gambar,
+    String? foto,
     bool? populer,
     bool? tersedia,
   }) =>
@@ -97,6 +108,7 @@ class Menu {
         harga: harga ?? this.harga,
         deskripsi: deskripsi ?? this.deskripsi,
         gambar: gambar ?? this.gambar,
+        foto: foto ?? this.foto,
         populer: populer ?? this.populer,
         tersedia: tersedia ?? this.tersedia,
       );

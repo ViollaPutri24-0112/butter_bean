@@ -188,7 +188,6 @@ class _BayarPageState extends State<BayarPage> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Warna.garis),
           boxShadow: [BoxShadow(color: Colors.black.withAlpha(18), blurRadius: 16, offset: const Offset(0, 6))],
         ),
         child: Column(children: [
@@ -292,7 +291,7 @@ class _KotakNomor extends StatelessWidget {
       decoration: BoxDecoration(
         color: Warna.kartu,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Warna.garis),
+        boxShadow: bayangLembut,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(judul, style: Huruf.isi(13, warna: Warna.abu)),

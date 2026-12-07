@@ -90,10 +90,11 @@ class _KartuPesanan extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Warna.garis),
+                boxShadow: bayangLembut,
               ),
               child: Row(children: [
-                GambarMenu(p.items.isEmpty ? '' : p.items.first.gambar, ukuran: 64, radius: 16),
+                GambarMenu(p.items.isEmpty ? '' : p.items.first.gambar,
+                    foto: p.items.isEmpty ? '' : p.items.first.foto, ukuran: 64, radius: 16),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -82,13 +82,13 @@ class KartuMenuPopuler extends StatelessWidget {
           decoration: BoxDecoration(
             color: Warna.kartu,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Warna.garis),
+            boxShadow: bayangLembut,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Stack(children: [
-                GambarMenu(menu.gambar, ukuran: 130, radius: 16),
+                GambarMenu(menu.gambar, foto: menu.foto, ukuran: 130, radius: 16),
                 Positioned(top: 6, right: 6, child: TombolFavorit(menu.id, ukuran: 16)),
               ]),
               const SizedBox(height: 8),
@@ -128,11 +128,11 @@ class BarisMenu extends StatelessWidget {
           decoration: BoxDecoration(
             color: Warna.kartu,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Warna.garis),
+            boxShadow: bayangLembut,
           ),
           child: Row(
             children: [
-              GambarMenu(menu.gambar, ukuran: 76, radius: 16),
+              GambarMenu(menu.gambar, foto: menu.foto, ukuran: 76, radius: 16),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -215,7 +215,7 @@ class BarKeranjang extends StatelessWidget {
                             style: Huruf.isi(15, tebal: FontWeight.w700, warna: Colors.white)),
                       ),
                       Text(rupiah(k.subtotal),
-                          style: Huruf.isi(15, tebal: FontWeight.w700, warna: const Color(0xFFF2C98A))),
+                          style: Huruf.isi(15, tebal: FontWeight.w700, warna: Colors.white)),
                     ]),
                   ),
                 ),

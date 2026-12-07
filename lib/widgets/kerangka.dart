@@ -49,49 +49,80 @@ class Kerangka extends StatelessWidget {
     );
   }
 
-  /// Menu selalu di bawah. Di laptop menu dibuat melayang & membulat di tengah.
+  /// Bar menu melayang berbentuk pil cokelat tua di bawah layar.
   Widget _tampilan(int i, Widget isi, bool lebar) {
-    final bar = NavigationBar(
-      selectedIndex: i,
-      onDestinationSelected: (v) => tab.value = v,
-      backgroundColor: Warna.kartu,
-      indicatorColor: Warna.hijauMuda,
-      height: 68,
-      labelTextStyle: WidgetStatePropertyAll(Huruf.isi(12, tebal: FontWeight.w600)),
-      destinations: [
-        for (final m in menu)
-          NavigationDestination(
-            icon: Icon(m.ikon),
-            selectedIcon: Icon(m.ikonAktif, color: Warna.hijau),
-            label: m.label,
-          ),
-      ],
-    );
     return Scaffold(
-      body: SafeArea(bottom: false, child: isi),
-      bottomNavigationBar: !lebar
-          ? bar
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Center(
-                  heightFactor: 1,
-                  child: Container(
-                    width: 120.0 * menu.length,
+      extendBody: true,
+      body: SafeArea(bottom: false, child: Padding(padding: const EdgeInsets.only(bottom: 84), child: isi)),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: lebar ? 520 : 600),
+              child: _BarPil(menu: menu, aktif: i, onPilih: (v) => tab.value = v),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BarPil extends StatelessWidget {
+  final List<ItemMenu> menu;
+  final int aktif;
+  final ValueChanged<int> onPilih;
+  const _BarPil({required this.menu, required this.aktif, required this.onPilih});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 66,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: Warna.kartu,
+          borderRadius: BorderRadius.circular(33),
+          boxShadow: const [BoxShadow(color: Color(0x2EF28C38), blurRadius: 24, offset: Offset(0, 10))],
+        ),
+        child: Row(
+          children: [
+            for (var j = 0; j < menu.length; j++)
+              Expanded(
+                flex: j == aktif ? 5 : 3,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onPilih(j),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: Warna.garis),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withAlpha(30), blurRadius: 24, offset: const Offset(0, 10)),
+                      color: j == aktif ? Warna.karamel : Colors.transparent,
+                      borderRadius: BorderRadius.circular(23),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(j == aktif ? menu[j].ikonAktif : menu[j].ikon,
+                            size: 22, color: j == aktif ? Colors.white : Warna.samar),
+                        if (j == aktif) ...[
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(menu[j].label,
+                                maxLines: 1,
+                                overflow: TextOverflow.clip,
+                                style: Huruf.isi(12.5, tebal: FontWeight.w700, warna: Colors.white)),
+                          ),
+                        ],
                       ],
                     ),
-                    child: ClipRRect(borderRadius: BorderRadius.circular(26), child: bar),
                   ),
                 ),
               ),
-            ),
-    );
-  }
+          ],
+        ),
+      );
 }
 
 /// Halaman tab memudar & bergeser sedikit saat dibuka (isinya tetap tersimpan).

@@ -70,7 +70,7 @@ class _PesananMasukPageState extends State<PesananMasukPage> {
                 child: Row(children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Pendapatan hari ini', style: Huruf.isi(13, warna: const Color(0xFFF2DCC4))),
+                      Text('Pendapatan hari ini', style: Huruf.isi(13, warna: const Color(0xFFFFF3E6))),
                       AngkaNaik(pendapatan, style: Huruf.serif(30, warna: Colors.white)),
                     ]),
                   ),
@@ -140,7 +140,7 @@ class _Angka extends StatelessWidget {
         ),
         child: Column(children: [
           Text(nilai, style: Huruf.judul(22, warna: Colors.white)),
-          Text(label, style: Huruf.isi(11, warna: const Color(0xFFF2DCC4))),
+          Text(label, style: Huruf.isi(11, warna: const Color(0xFFFFF3E6))),
         ]),
       );
 }
@@ -162,7 +162,7 @@ class KartuPesananAdmin extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Warna.garis),
+                boxShadow: bayangLembut,
               ),
               clipBehavior: Clip.antiAlias,
               child: IntrinsicHeight(
@@ -172,7 +172,8 @@ class KartuPesananAdmin extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Row(children: [
-                        GambarMenu(p.items.isEmpty ? '' : p.items.first.gambar, ukuran: 52, radius: 14),
+                        GambarMenu(p.items.isEmpty ? '' : p.items.first.gambar,
+                            foto: p.items.isEmpty ? '' : p.items.first.foto, ukuran: 52, radius: 14),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

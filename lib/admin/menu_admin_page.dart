@@ -69,14 +69,14 @@ class _MenuAdminPageState extends State<MenuAdminPage> {
                   decoration: BoxDecoration(
                     color: Warna.kartu,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Warna.garis),
+                    boxShadow: bayangLembut,
                   ),
                   child: ListTile(
                     contentPadding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
                     onTap: () => ubahMenuSheet(context, m),
                     leading: Opacity(
                       opacity: m.tersedia ? 1 : 0.4,
-                      child: GambarMenu(m.gambar, ukuran: 52, radius: 14),
+                      child: GambarMenu(m.gambar, foto: m.foto, ukuran: 52, radius: 14),
                     ),
                     title: Row(children: [
                       Flexible(
@@ -124,6 +124,7 @@ void ubahMenuSheet(BuildContext context, Menu? lama) {
   final deskripsi = TextEditingController(text: lama?.deskripsi ?? '');
   var kategori = lama?.kategori ?? Kategori.kopi;
   var gambar = lama?.gambar ?? Gambar.kopiPanas;
+  final foto = TextEditingController(text: lama?.foto ?? '');
   var populer = lama?.populer ?? false;
 
   showModalBottomSheet(
@@ -138,7 +139,7 @@ void ubahMenuSheet(BuildContext context, Menu? lama) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                GambarMenu(gambar, ukuran: 64, radius: 16),
+                GambarMenu(gambar, foto: foto.text, ukuran: 64, radius: 16),
                 const SizedBox(width: 12),
                 Expanded(child: Text(lama == null ? 'Menu baru' : 'Ubah menu', style: Huruf.judul(24))),
                 if (lama != null)
@@ -172,6 +173,17 @@ void ubahMenuSheet(BuildContext context, Menu? lama) {
                 maxLines: 2,
                 decoration: const InputDecoration(labelText: 'Deskripsi singkat', border: OutlineInputBorder()),
               ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: foto,
+                onChanged: (_) => setLokal(() {}),
+                decoration: const InputDecoration(
+                  labelText: 'Foto (opsional)',
+                  hintText: 'Tempel link foto https://...  atau nama file, misal latte.jpg',
+                  helperText: 'Kosongkan kalau mau pakai ilustrasi di bawah',
+                  border: OutlineInputBorder(),
+                ),
+              ),
               const SizedBox(height: 14),
               Text('Kategori', style: Huruf.isi(14, tebal: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -187,7 +199,7 @@ void ubahMenuSheet(BuildContext context, Menu? lama) {
                   ),
               ]),
               const SizedBox(height: 14),
-              Text('Gambar', style: Huruf.isi(14, tebal: FontWeight.w700)),
+              Text('Ilustrasi (kalau tidak ada foto)', style: Huruf.isi(14, tebal: FontWeight.w700)),
               const SizedBox(height: 6),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final g in Gambar.semua)
@@ -227,6 +239,7 @@ void ubahMenuSheet(BuildContext context, Menu? lama) {
                     harga: h,
                     deskripsi: deskripsi.text.trim(),
                     gambar: gambar,
+                    foto: foto.text.trim(),
                     populer: populer,
                     tersedia: lama?.tersedia ?? true,
                   ));

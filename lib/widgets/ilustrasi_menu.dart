@@ -11,19 +11,35 @@ import '../theme/app_theme.dart';
 //  dan bebas hak cipta. Pilihan gambar ada di kelas Gambar (models/menu.dart).
 // =====================================================================
 
-/// Gambar menu di atas latar krem membulat.
+/// Gambar menu: FOTO ASLI kalau ada, kalau tidak ada / gagal dimuat
+/// tampil ilustrasi di atas latar krem membulat.
 class GambarMenu extends StatelessWidget {
   final String gambar;
+  final String foto;
   final double ukuran;
   final double radius;
 
   /// Uap panas bergerak (untuk minuman panas).
   final bool hidup;
 
-  const GambarMenu(this.gambar, {super.key, this.ukuran = 80, this.radius = 20, this.hidup = false});
+  const GambarMenu(this.gambar,
+      {super.key, this.foto = '', this.ukuran = 80, this.radius = 20, this.hidup = false});
 
   @override
   Widget build(BuildContext context) {
+    final ilustrasi = _ilustrasi();
+    if (foto.trim().isEmpty) return ilustrasi;
+    return SizedBox(
+      width: ukuran,
+      height: ukuran,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: FotoMenu(foto, cadangan: ilustrasi),
+      ),
+    );
+  }
+
+  Widget _ilustrasi() {
     final latar = Tema.instance.gelap
         ? const [Color(0xFF3A2A21), Color(0xFF2A1E17)]
         : const [Color(0xFFF8ECDF), Color(0xFFEFDCC8)];
@@ -41,6 +57,29 @@ class GambarMenu extends StatelessWidget {
       ),
       child: isi,
     );
+  }
+}
+
+/// Foto menu dari internet (https://...) atau dari folder assets/menu/.
+class FotoMenu extends StatelessWidget {
+  final String foto;
+  final Widget cadangan;
+  final BoxFit fit;
+  const FotoMenu(this.foto, {super.key, required this.cadangan, this.fit = BoxFit.cover});
+
+  @override
+  Widget build(BuildContext context) {
+    final f = foto.trim();
+    Widget gagal(BuildContext c, Object e, StackTrace? s) => cadangan;
+    if (f.startsWith('http')) {
+      return Image.network(
+        f,
+        fit: fit,
+        errorBuilder: gagal,
+        loadingBuilder: (c, child, progres) => progres == null ? child : cadangan,
+      );
+    }
+    return Image.asset('assets/menu/$f', fit: fit, errorBuilder: gagal);
   }
 }
 

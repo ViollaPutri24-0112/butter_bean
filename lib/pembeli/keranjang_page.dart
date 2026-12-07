@@ -186,10 +186,10 @@ class _KeranjangPageState extends State<KeranjangPage> {
                         decoration: BoxDecoration(
                           color: Warna.kartu,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: Warna.garis),
+                          boxShadow: bayangLembut,
                         ),
                         child: Row(children: [
-                          GambarMenu(k.items[i].gambar, ukuran: 62, radius: 14),
+                          GambarMenu(k.items[i].gambar, foto: k.items[i].foto, ukuran: 62, radius: 14),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -269,7 +269,7 @@ class _KeranjangPageState extends State<KeranjangPage> {
                             decoration: BoxDecoration(
                               color: a.alamat.isEmpty ? Warna.kuningMuda : Warna.kartu,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Warna.garis),
+                              boxShadow: bayangLembut,
                             ),
                             child: Row(children: [
                               Icon(Icons.location_on_rounded, color: Warna.karamel),
@@ -350,7 +350,7 @@ class _KeranjangPageState extends State<KeranjangPage> {
                       decoration: BoxDecoration(
                         color: Warna.kartu,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Warna.garis),
+                        boxShadow: bayangLembut,
                       ),
                       child: Column(children: [
                         for (var i = 0; i < _metode.length; i++)
@@ -397,7 +397,7 @@ class _KeranjangPageState extends State<KeranjangPage> {
                       decoration: BoxDecoration(
                         color: Warna.kartu,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Warna.garis),
+                        boxShadow: bayangLembut,
                       ),
                       child: Column(children: [
                         _Baris('Subtotal (${k.jumlah} item)', rupiah(sub)),

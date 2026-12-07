@@ -40,18 +40,18 @@ class _KartuState extends State<Kartu> {
       child: AnimatedScale(
         scale: _tekan ? 0.975 : 1,
         duration: const Duration(milliseconds: 120),
-        child: Material(
+        child: DecoratedBox(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), boxShadow: bayangLembut),
+          child: Material(
           color: widget.warna ?? Warna.kartu,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: Warna.garis),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: widget.onTap,
             onHighlightChanged: bisaTekan ? (v) => setState(() => _tekan = v) : null,
             child: Padding(padding: widget.padding, child: widget.child),
           ),
+        ),
         ),
       ),
     );
@@ -83,23 +83,27 @@ class KotakInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 10, 6),
-      decoration: BoxDecoration(
-        color: Warna.kartu,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Warna.garis),
-      ),
-      child: Row(
-        children: [
-          Icon(ikon, color: Warna.hijau, size: 24),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, style: Huruf.isi(14, tebal: FontWeight.w500)),
-                TextField(
+    // Gaya Butter & Bean: label kecil di atas, kolom berbentuk pil krem.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 6, bottom: 6),
+          child: Text(label, style: Huruf.isi(13, tebal: FontWeight.w600, warna: Warna.abu)),
+        ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(18, 2, 8, 2),
+          decoration: BoxDecoration(
+            color: Warna.kartu,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: bayangLembut,
+          ),
+          child: Row(
+            children: [
+              Icon(ikon, color: Warna.karamel, size: 21),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
                   controller: controller,
                   keyboardType: jenisKeyboard,
                   obscureText: sembunyikan,
@@ -108,17 +112,17 @@ class KotakInput extends StatelessWidget {
                   decoration: InputDecoration(
                     isDense: true,
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 16),
                     hintText: petunjuk,
-                    hintStyle: Huruf.isi(15, warna: Warna.abu),
+                    hintStyle: Huruf.isi(15, warna: Warna.samar),
                   ),
                 ),
-              ],
-            ),
+              ),
+              if (ujung != null) ujung!,
+            ],
           ),
-          if (ujung != null) ujung!,
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -146,10 +150,8 @@ class TombolUtama extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          backgroundColor: Warna.hijau,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          backgroundColor: Warna.kopi,
+          shape: const StadiumBorder(),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

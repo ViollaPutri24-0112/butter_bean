@@ -8,7 +8,7 @@ import '../theme/app_theme.dart';
 //  HIASAN: biji kopi melayang, logo, lengkungan, gradasi cokelat
 // =====================================================================
 
-/// Gradasi cokelat kopi untuk kepala halaman & banner.
+/// Gradasi oranye cerah untuk kepala halaman & banner.
 BoxDecoration gradasiKopi({double radius = 28}) => BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
       gradient: LinearGradient(
@@ -16,7 +16,7 @@ BoxDecoration gradasiKopi({double radius = 28}) => BoxDecoration(
         end: Alignment.bottomRight,
         colors: Tema.instance.gelap
             ? const [Color(0xFF5A3A28), Color(0xFF2E1D15)]
-            : const [Color(0xFF8A5A40), Color(0xFF5B3A29), Color(0xFF3B2418)],
+            : const [Color(0xFFFFB45E), Color(0xFFF58F3B), Color(0xFFEC6F2D)],
       ),
     );
 
@@ -171,7 +171,7 @@ class _TandaPainter extends CustomPainter {
     lukisBiji(c, r * 0.5, warna, garis: warna == Colors.white ? const Color(0xFF5B3A29) : Colors.white);
     c.restore();
     // Kilau mentega kecil di kanan atas
-    c.drawCircle(Offset(r * 1.45, r * 0.55), r * 0.14, Paint()..color = const Color(0xFFF2C98A));
+    c.drawCircle(Offset(r * 1.45, r * 0.55), r * 0.14, Paint()..color = Colors.white);
   }
 
   @override

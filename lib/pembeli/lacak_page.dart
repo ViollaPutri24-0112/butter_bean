@@ -105,7 +105,7 @@ class LacakPage extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Warna.kartu,
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Warna.garis),
+                      boxShadow: bayangLembut,
                     ),
                     child: Row(children: [
                       Expanded(
@@ -140,6 +140,7 @@ class LacakPage extends StatelessWidget {
                             ? const _MotorAntar()
                             : GambarMenu(
                                 p.items.isEmpty ? Gambar.kopiPanas : p.items.first.gambar,
+                                foto: p.items.isEmpty ? '' : p.items.first.foto,
                                 ukuran: 110,
                                 radius: 24,
                                 hidup: true,
@@ -199,14 +200,14 @@ class LacakPage extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Warna.kartu,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Warna.garis),
+                    boxShadow: bayangLembut,
                   ),
                   child: Column(children: [
                     for (final i in p.items)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Row(children: [
-                          GambarMenu(i.gambar, ukuran: 44, radius: 12),
+                          GambarMenu(i.gambar, foto: i.foto, ukuran: 44, radius: 12),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

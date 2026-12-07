@@ -216,51 +216,49 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
   }
 
   Widget _tataHp() {
+    final tinggi = MediaQuery.sizeOf(context).height;
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Stack(
+      backgroundColor: const Color(0xFFD65F1C),
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
               children: [
-                ClipPath(
-                  clipper: const OmbakClipper(tinggi: 56),
-                  child: SizedBox(height: 350, width: double.infinity, child: _panelFoto(besar: false)),
-                ),
-                const Positioned(
-                  top: 0,
-                  right: 4,
-                  child: SafeArea(child: TombolTema(warna: Colors.white)),
+                // Bagian atas cokelat: cangkir beruap + nama kafe
+                SizedBox(height: 330, width: double.infinity, child: _panelFoto(besar: false)),
+                // Lembar krem membulat di bawah (bukan kartu melayang)
+                Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(minHeight: tinggi - 300),
+                  transform: Matrix4.translationValues(0, -34, 0),
+                  padding: const EdgeInsets.fromLTRB(26, 18, 26, 30),
+                  decoration: BoxDecoration(
+                    color: Warna.krem,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(38)),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 5,
+                        margin: const EdgeInsets.only(bottom: 18),
+                        decoration: BoxDecoration(color: Warna.garis, borderRadius: BorderRadius.circular(3)),
+                      ),
+                      _form(),
+                    ],
+                  ),
                 ),
               ],
             ),
-            Transform.translate(
-              offset: const Offset(0, -26),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 14),
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-                decoration: BoxDecoration(
-                  color: Warna.kartu,
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: Warna.garis),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(Tema.instance.gelap ? 60 : 18),
-                      blurRadius: 30,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
-                ),
-                child: _form(),
-              ),
-            ),
-          ],
-        ),
+          ),
+          const Positioned(top: 0, right: 4, child: SafeArea(child: TombolTema(warna: Colors.white))),
+        ],
       ),
     );
   }
 
   // ---------------------------------------------------------------
-  //  Panel foto: foto handuk + lapisan hijau + gelembung + logo
+  //  Panel atas: foto sampul / warna kopi + biji kopi + cangkir beruap
   // ---------------------------------------------------------------
 
   Widget _panelFoto({required bool besar}) {
@@ -273,6 +271,18 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       fit: StackFit.expand,
       children: [
         DecoratedBox(decoration: gradasiKopi(radius: 0)),
+        // Foto sampul (assets/menu/sampul.jpg) kalau ada, ditimpa oranye transparan.
+        Image.asset('assets/menu/sampul.jpg',
+            fit: BoxFit.cover, errorBuilder: (c, e, s) => const SizedBox()),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xB3FFB45E), Color(0xCCF58F3B), Color(0xE6EC6F2D)],
+            ),
+          ),
+        ),
         LatarBiji(jumlah: besar ? 22 : 14),
         SafeArea(
           child: Padding(
@@ -337,7 +347,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                   Text(
                     'Roti hangat & kopi enak, tinggal pesan.',
                     textAlign: besar ? TextAlign.start : TextAlign.center,
-                    style: Huruf.isi(besar ? 18 : 15, warna: const Color(0xFFF2DCC4), tinggi: 1.5),
+                    style: Huruf.isi(besar ? 18 : 15, warna: const Color(0xFFFFF3E6), tinggi: 1.5),
                   ),
                 ),
                 if (besar) ...[
@@ -357,7 +367,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(fitur[i].$1, color: const Color(0xFFF2C98A), size: 22),
+                              Icon(fitur[i].$1, color: Colors.white, size: 22),
                               const SizedBox(width: 12),
                               Text(fitur[i].$2,
                                   style: Huruf.isi(15, tebal: FontWeight.w600, warna: Colors.white)),
@@ -541,7 +551,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: Warna.garis),
+                      boxShadow: bayangLembut,
                       color: Colors.white,
                     ),
                     child: Text('G',

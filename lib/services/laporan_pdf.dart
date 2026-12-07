@@ -32,9 +32,9 @@ Future<void> unduhLaporan({required DateTime mulai, required DateTime akhir, req
   int per(String m) =>
       lunas.where((p) => MetodeBayar.kategori(p.metode) == m).fold(0, (a, p) => a + p.total);
 
-  final huruf = pw.Font.ttf(await rootBundle.load('assets/fonts/PlusJakartaSans-Regular.ttf'));
-  final tebal = pw.Font.ttf(await rootBundle.load('assets/fonts/PlusJakartaSans-Bold.ttf'));
-  final serif = pw.Font.ttf(await rootBundle.load('assets/fonts/DMSerifDisplay-Regular.ttf'));
+  final huruf = pw.Font.ttf(await rootBundle.load('assets/fonts/Poppins-Regular.ttf'));
+  final tebal = pw.Font.ttf(await rootBundle.load('assets/fonts/Poppins-Bold.ttf'));
+  final serif = pw.Font.ttf(await rootBundle.load('assets/fonts/Poppins-Bold.ttf'));
 
   final doc = pw.Document(
     title: 'Laporan $namaKafe - $periode',

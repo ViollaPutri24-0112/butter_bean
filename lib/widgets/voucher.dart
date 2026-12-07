@@ -32,7 +32,7 @@ class KartuVoucher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final memenuhi = hargaLayanan == null || promo.bisaDipakai(hargaLayanan!);
-    final warna = memenuhi ? const Color(0xFFC8834A) : const Color(0xFFC9BCB2);
+    final warna = memenuhi ? const Color(0xFFF28C38) : const Color(0xFFC9BCB2);
     final kurang = hargaLayanan == null ? 0 : promo.minimal - hargaLayanan!;
 
     return SizedBox(
@@ -120,7 +120,7 @@ class KartuVoucher extends StatelessWidget {
                                   : FilledButton(
                                       onPressed: memenuhi ? onPakai : null,
                                       style: FilledButton.styleFrom(
-                                        backgroundColor: const Color(0xFFC8834A),
+                                        backgroundColor: const Color(0xFFF28C38),
                                         padding: const EdgeInsets.symmetric(horizontal: 14),
                                         shape: const StadiumBorder(),
                                       ),

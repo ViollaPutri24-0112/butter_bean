@@ -135,7 +135,7 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
                   FadeTransition(
                     opacity: sub,
                     child: Text('BAKERY  ·  CAKE  ·  COFFEE',
-                        style: Huruf.isi(12.5, tebal: FontWeight.w700, warna: const Color(0xFFF2DCC4))
+                        style: Huruf.isi(12.5, tebal: FontWeight.w700, warna: const Color(0xFFFFF3E6))
                             .copyWith(letterSpacing: 3)),
                   ),
                   const SizedBox(height: 34),
