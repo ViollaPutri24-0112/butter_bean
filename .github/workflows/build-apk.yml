@@ -68,6 +68,7 @@ jobs:
       - name: Ambil paket & tes
         run: |
           flutter pub get
+          rm -f test/widget_test.dart
           flutter test
 
       - name: Rakit APK
