@@ -53,6 +53,10 @@ class ButterBeanApp extends StatelessWidget {
 
 bool _pembukaSelesai = false;
 
+/// false = setelah layar pembuka langsung ke halaman Masuk (seperti contoh video).
+/// Ubah ke true kalau ingin halaman perkenalan geser-geser muncul lagi.
+const tampilkanPerkenalan = false;
+
 /// Memilih halaman sesuai status login & peran akun.
 class Gerbang extends StatefulWidget {
   const Gerbang({super.key});
@@ -66,7 +70,7 @@ class _GerbangState extends State<Gerbang> {
   void initState() {
     super.initState();
     if (!_pembukaSelesai) {
-      Future.delayed(const Duration(milliseconds: 2800), () {
+      Future.delayed(const Duration(milliseconds: 4000), () {
         _pembukaSelesai = true;
         if (mounted) setState(() {});
       });
@@ -82,7 +86,7 @@ class _GerbangState extends State<Gerbang> {
         final Widget halaman;
         if (!_pembukaSelesai || (a.user != null && a.memuat)) {
           halaman = const SplashPage(key: ValueKey('pembuka'));
-        } else if (a.user == null && !StatusPerkenalan.instance.sudah) {
+        } else if (tampilkanPerkenalan && a.user == null && !StatusPerkenalan.instance.sudah) {
           halaman = const PerkenalanPage(key: ValueKey('perkenalan'));
         } else if (a.user == null || a.akun == null) {
           halaman = const LoginPage(key: ValueKey('masuk'));

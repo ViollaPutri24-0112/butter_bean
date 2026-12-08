@@ -192,14 +192,22 @@ class BarKeranjang extends StatelessWidget {
         listenable: Keranjang.instance,
         builder: (context, _) {
           final k = Keranjang.instance;
-          return AnimatedSlide(
+          // Dipotong & dipudarkan supaya saat keranjang kosong bar ini
+          // benar-benar hilang (tidak mengintip di belakang menu bawah).
+          return ClipRect(
+            child: IgnorePointer(
+            ignoring: k.kosong,
+            child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 250),
+            opacity: k.kosong ? 0 : 1,
+            child: AnimatedSlide(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOutCubic,
             offset: k.kosong ? const Offset(0, 1.6) : Offset.zero,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
               child: Material(
-                color: Warna.kopiTua,
+                color: Warna.karamel,
                 borderRadius: BorderRadius.circular(20),
                 elevation: 6,
                 child: InkWell(
@@ -221,6 +229,9 @@ class BarKeranjang extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+          ),
+          ),
           );
         },
       );
