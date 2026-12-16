@@ -119,6 +119,7 @@ service cloud.firestore {
     }
     function bbAdmin() { return bbAkun() && bbPeran() == 'admin'; }
     function bbAktif() { return bbAkun() && bbPeran() != 'nonaktif'; }
+    function bbKurir() { return bbAkun() && bbPeran() == 'kurir'; }
 
     // ---------- Akun ----------
     match /bb_akun/{uid} {
@@ -136,7 +137,9 @@ service cloud.firestore {
                                 && request.resource.data.poin < resource.data.poin
                                 && request.resource.data.poin >= 0)
                             // poin kembali saat pesanan dibatalkan
-                            || (hanyaUbah(['poin', 'refundPesanan']) && refundSah(uid))));
+                            || (hanyaUbah(['poin', 'refundPesanan']) && refundSah(uid))))
+                    // kurir menambah poin pembeli saat pesanannya sampai
+                    || (bbKurir() && hanyaUbah(['poin', 'poinPesanan']) && poinAntarSah(uid));
       allow delete: if bbAdmin();
     }
 
@@ -153,9 +156,27 @@ service cloud.firestore {
           && request.resource.data.poin == resource.data.poin + sebelum.poinDipakai;
     }
 
+    // Poin ditambahkan kurir hanya bersamaan dengan pesanan yang ia antar
+    // berubah dari "diantar" ke "selesai" (dan belum pernah diberi poin).
+    function poinAntarSah(uid) {
+      let id = request.resource.data.poinPesanan;
+      let sebelum = get(/databases/$(database)/documents/bb_pesanan/$(id)).data;
+      let sesudah = getAfter(/databases/$(database)/documents/bb_pesanan/$(id)).data;
+      return sebelum.uid == uid
+          && sebelum.get('kurirUid', '') == request.auth.uid
+          && sebelum.status == 'diantar'
+          && sesudah.status == 'selesai'
+          && sebelum.get('poinDiberikan', false) == false
+          && sesudah.poinDiberikan == true
+          && request.resource.data.poin > resource.data.poin
+          && request.resource.data.poin - resource.data.poin <= 100000;
+    }
+
     // ---------- Pesanan ----------
     match /bb_pesanan/{id} {
-      allow read: if bbAdmin() || (bbAktif() && resource.data.uid == request.auth.uid);
+      allow read: if bbAdmin()
+                  || (bbAktif() && resource.data.uid == request.auth.uid)
+                  || (bbKurir() && resource.data.get('kurirUid', '') == request.auth.uid);
       allow create: if bbAktif()
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.status == 'baru'
@@ -178,6 +199,17 @@ service cloud.firestore {
                             && request.resource.data.rating is int
                             && request.resource.data.rating >= 1
                             && request.resource.data.rating <= 5)
+                        ))
+                    // kurir: ambil pesanan lalu tandai sudah sampai
+                    || (bbKurir() && resource.data.get('kurirUid', '') == request.auth.uid
+                        && (
+                          (resource.data.status in ['disiapkan', 'siap']
+                            && request.resource.data.status == 'diantar'
+                            && hanyaUbah(['status', 'diambilPada']))
+                          || (resource.data.status == 'diantar'
+                            && request.resource.data.status == 'selesai'
+                            && request.resource.data.poinDiberikan == true
+                            && hanyaUbah(['status', 'selesaiPada', 'poinDiberikan', 'lunas']))
                         ));
       allow delete: if bbAdmin();
     }

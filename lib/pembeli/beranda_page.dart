@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../data/foto_bawaan.dart';
 import '../models/menu.dart';
 import '../models/pengaturan.dart';
 import '../models/pesanan.dart';
@@ -282,7 +283,7 @@ class _BannerPromoState extends State<_BannerPromo> with SingleTickerProviderSta
   Widget build(BuildContext context) {
     final p = widget.promo;
     return Container(
-      height: 170,
+      height: 180,
       clipBehavior: Clip.antiAlias,
       decoration: gradasiKopi(radius: 24),
       child: Stack(children: [
@@ -296,15 +297,28 @@ class _BannerPromoState extends State<_BannerPromo> with SingleTickerProviderSta
               offset: Offset(0, math.sin(_c.value * math.pi * 2) * 3),
               child: child,
             ),
-            child: SizedBox(
-              width: 170,
-              height: 170,
-              child: CustomPaint(painter: LukisMenu(Gambar.kopiPanas, 0, uap: _c)),
+            child: Container(
+              width: 140,
+              height: 140,
+              margin: const EdgeInsets.only(right: 18, bottom: 26),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xCCFFFFFF), width: 5),
+                boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 18, offset: Offset(0, 8))],
+              ),
+              child: ClipOval(
+                child: FotoMenu(
+                  fotoPromo,
+                  cadangan: CustomPaint(painter: LukisMenu(Gambar.kopiPanas, 0, uap: _c)),
+                ),
+              ),
             ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 150, 18),
+          // Kanan diberi ruang untuk cangkir; isi teks mengecil sendiri
+          // kalau layarnya sempit supaya tidak keluar garis kuning-hitam.
+          padding: const EdgeInsets.fromLTRB(20, 16, 150, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -318,13 +332,22 @@ class _BannerPromoState extends State<_BannerPromo> with SingleTickerProviderSta
                     style: Huruf.isi(10.5, tebal: FontWeight.w700, warna: Colors.white).copyWith(letterSpacing: 1)),
               ),
               const SizedBox(height: 8),
-              Text('Diskon ${p.persen}%', style: Huruf.serif(30, warna: Colors.white)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text('Diskon ${p.persen}%', maxLines: 1, style: Huruf.serif(30, warna: Colors.white)),
+              ),
               Text(
                 p.minimal > 0 ? 'Min. belanja ${rupiah(p.minimal)}' : 'Untuk semua menu',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: Huruf.isi(12.5, warna: const Color(0xFFFFF3E6)),
               ),
               const Spacer(),
-              Berdenyut(
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Berdenyut(
                 child: FilledButton(
                   onPressed: () {
                     voucherDipilih.value = p.kode;
@@ -344,6 +367,7 @@ class _BannerPromoState extends State<_BannerPromo> with SingleTickerProviderSta
                     const Icon(Icons.arrow_forward_rounded, size: 16),
                   ]),
                 ),
+              ),
               ),
             ],
           ),

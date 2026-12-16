@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../data/format.dart';
+import '../models/akun.dart';
 import '../models/pesanan.dart';
+import '../services/auth_service.dart';
 import '../services/data_kafe.dart';
 import '../services/whatsapp.dart';
 import '../theme/app_theme.dart';
@@ -11,7 +13,7 @@ import '../widgets/ui_dasar.dart';
 
 // =====================================================================
 //  DETAIL PESANAN (admin)
-//  Ubah status · konfirmasi bayar · hubungi pembeli
+//  Ubah status · konfirmasi bayar · hubungi pembeli · pilih kurir
 // =====================================================================
 
 class DetailPesananPage extends StatelessWidget {
@@ -162,6 +164,40 @@ class DetailPesananPage extends StatelessWidget {
                   if (p.catatan.isNotEmpty) _Baris('Catatan', p.catatan),
                 ]),
 
+                // ---------- Kurir (khusus pesanan antar) ----------
+                if (p.antar) ...[
+                  const SizedBox(height: 14),
+                  _Kotak(children: [
+                    Row(children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: p.adaKurir ? Warna.karamelMuda : Warna.abuMuda,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.delivery_dining_rounded,
+                            color: p.adaKurir ? Warna.karamel : Warna.samar),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(p.adaKurir ? p.kurirNama : 'Belum ada kurir',
+                              style: Huruf.isi(15, tebal: FontWeight.w700)),
+                          Text(p.adaKurir ? 'Kurir pengantar' : 'Pilih kurir untuk mengantar pesanan ini',
+                              style: Huruf.isi(12.5, warna: Warna.abu)),
+                        ]),
+                      ),
+                      if (p.aktif)
+                        TextButton(
+                          onPressed: () => pilihKurir(context, p),
+                          child: Text(p.adaKurir ? 'Ganti' : 'Pilih',
+                              style: Huruf.isi(14, tebal: FontWeight.w700, warna: Warna.karamel)),
+                        ),
+                    ]),
+                  ]),
+                ],
+
                 // ---------- Isi pesanan ----------
                 const SizedBox(height: 14),
                 _Kotak(children: [
@@ -263,3 +299,68 @@ class _Baris extends StatelessWidget {
         ]),
       );
 }
+
+/// Lembar pilihan kurir. Akun kurir diatur di Lainnya > Kelola akun.
+Future<void> pilihKurir(BuildContext context, Pesanan p) => showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: StreamBuilder<List<Akun>>(
+          stream: AuthService.instance.semuaAkun(),
+          builder: (ctx, snap) {
+            final kurir = (snap.data ?? const <Akun>[]).where((a) => a.kurir).toList();
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Pilih kurir', style: Huruf.judul(22)),
+                  const SizedBox(height: 10),
+                  if (!snap.hasData)
+                    const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (kurir.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        'Belum ada akun kurir. Buka Lainnya > Kelola akun, lalu ubah peran salah satu akun menjadi Kurir.',
+                        style: Huruf.isi(14, warna: Warna.abu, tinggi: 1.5),
+                      ),
+                    )
+                  else
+                    for (final k in kurir)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: CircleAvatar(
+                          backgroundColor: Warna.karamel,
+                          child: Text(k.inisial, style: Huruf.isi(15, tebal: FontWeight.w700, warna: Colors.white)),
+                        ),
+                        title: Text(k.nama, style: Huruf.isi(15, tebal: FontWeight.w600)),
+                        subtitle: Text(k.wa.isEmpty ? k.email : k.wa, style: Huruf.isi(12.5, warna: Warna.abu)),
+                        trailing: p.kurirUid == k.uid
+                            ? Icon(Icons.check_circle_rounded, color: Warna.sukses)
+                            : null,
+                        onTap: () {
+                          DataKafe.instance.tugaskanKurir(p, k);
+                          Navigator.pop(ctx);
+                          tampilkanPesan(context, '${k.namaDepan} ditugaskan mengantar ${p.kode}');
+                        },
+                      ),
+                  if (p.adaKurir)
+                    TextButton(
+                      onPressed: () {
+                        DataKafe.instance.tugaskanKurir(p, null);
+                        Navigator.pop(ctx);
+                      },
+                      child: Text('Lepas kurir', style: Huruf.isi(14, tebal: FontWeight.w700, warna: Warna.merah)),
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );

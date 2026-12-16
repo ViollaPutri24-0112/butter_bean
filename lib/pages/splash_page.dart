@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/menu.dart';
 import '../theme/app_theme.dart';
+import '../data/foto_bawaan.dart';
 import '../widgets/ilustrasi_menu.dart';
 import '../widgets/motor_antar.dart';
 
@@ -10,7 +11,7 @@ import '../widgets/motor_antar.dart';
 //  Latar putih bersih, peta jalan dilihat dari atas.
 //  Motor kurir berangkat dari kafe Butter & Bean (kanopi bergaris),
 //  mengantar sampai rumah pembeli, lalu peta meredup, cangkir kopi
-//  beruap muncul, dan nama "Butter & Bean" naik dari bawah.
+//  asli muncul, dan nama "Butter & Bean" naik dari bawah.
 // =====================================================================
 
 class SplashPage extends StatefulWidget {
@@ -86,16 +87,23 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
                   ScaleTransition(
                     scale: cangkir,
                     child: Container(
-                      width: 190,
-                      height: 190,
-                      padding: const EdgeInsets.all(14),
+                      width: 200,
+                      height: 200,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: Warna.kopiMuda,
                         border: Border.all(color: Warna.kartu, width: 6),
                         boxShadow: bayangLembut,
                       ),
-                      child: CustomPaint(painter: LukisMenu(Gambar.kopiPanas, 0, uap: _uap)),
+                      child: ClipOval(
+                        child: FotoMenu(
+                          fotoPembuka,
+                          cadangan: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: CustomPaint(painter: LukisMenu(Gambar.kopiPanas, 0, uap: _uap)),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],

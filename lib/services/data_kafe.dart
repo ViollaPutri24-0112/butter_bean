@@ -64,7 +64,7 @@ class DataKafe extends ChangeNotifier {
   //  Mulai / berhenti mendengarkan data
   // ------------------------------------------------------------------
   void mulai(Akun akun) {
-    final kunci = '${akun.uid}|${akun.admin}';
+    final kunci = '${akun.uid}|${akun.peran}';
     if (_sub.isNotEmpty && _uidAktif == kunci) {
       _akunAktif = akun; // poin / favorit bisa berubah
       return;
@@ -72,7 +72,11 @@ class DataKafe extends ChangeNotifier {
     berhenti();
     _akunAktif = akun;
     _uidAktif = kunci;
-    final q = akun.admin ? _pesanan : _pesanan.where('uid', isEqualTo: akun.uid);
+    final q = akun.admin
+        ? _pesanan
+        : akun.kurir
+            ? _pesanan.where('kurirUid', isEqualTo: akun.uid)
+            : _pesanan.where('uid', isEqualTo: akun.uid);
 
     _sub.add(_umum.snapshots().listen((d) {
       pengaturan = d.exists ? Pengaturan.dariMap(d.data()!) : const Pengaturan();
@@ -147,7 +151,7 @@ class DataKafe extends ChangeNotifier {
     final awal = !siap;
     final baru = <Kabar>[];
     for (final p in pesanan) {
-      final jejak = '${p.status}|${p.klaimJumlah}';
+      final jejak = '${p.status}|${p.klaimJumlah}|${p.kurirUid}';
       final lama = _jejak[p.id];
       _jejak[p.id] = jejak;
       if (awal || lama == jejak) continue;
@@ -162,8 +166,20 @@ class DataKafe extends ChangeNotifier {
   }
 
   String? _teksKabar(Pesanan p, Akun akun, String? lama) {
-    final statusLama = lama?.split('|').first;
-    final klaimLama = lama?.split('|').last;
+    final bagian = lama?.split('|') ?? const <String>[];
+    final statusLama = bagian.isNotEmpty ? bagian[0] : null;
+    final klaimLama = bagian.length > 1 ? bagian[1] : null;
+    final kurirLama = bagian.length > 2 ? bagian[2] : '';
+    if (akun.kurir) {
+      if (lama == null && p.aktif) return '🛵 Antaran baru ${p.kode} untuk ${p.nama}';
+      if (statusLama != p.status && p.status == StatusPesanan.siap) {
+        return '📦 Pesanan ${p.kode} sudah siap, silakan diambil';
+      }
+      return null;
+    }
+    if (!akun.admin && kurirLama.isEmpty && p.adaKurir && p.aktif) {
+      return '🛵 ${p.kurirNama} akan mengantar pesanan ${p.kode}';
+    }
     if (akun.admin) {
       if (lama == null && p.status == StatusPesanan.baru) {
         return '🛎️ Pesanan baru ${p.kode} dari ${p.nama} · ${rupiah(p.total)}';
@@ -250,6 +266,39 @@ class DataKafe extends ChangeNotifier {
       }
     }
     _tulis(_pesanan.doc(p.id).update(data));
+  }
+
+  // ------------------------------------------------------------------
+  //  Kurir
+  // ------------------------------------------------------------------
+
+  /// Admin memilih kurir untuk pesanan antar ([k] null = lepas kurir).
+  void tugaskanKurir(Pesanan p, Akun? k) => _tulis(_pesanan.doc(p.id).update({
+        'kurirUid': k?.uid ?? '',
+        'kurirNama': k?.nama ?? '',
+        'kurirWa': k?.wa ?? '',
+      }));
+
+  /// Kurir mengambil pesanan di kafe dan mulai mengantar.
+  Future<void> kurirAmbil(Pesanan p) => _pesanan.doc(p.id).update({
+        'status': StatusPesanan.diantar,
+        'diambilPada': DateTime.now().millisecondsSinceEpoch,
+      });
+
+  /// Kurir menandai pesanan sudah sampai. Poin pembeli ditambahkan
+  /// dalam penulisan yang sama supaya aturan keamanan bisa memeriksanya.
+  Future<void> kurirSampai(Pesanan p) async {
+    final b = _db.batch();
+    b.update(_pesanan.doc(p.id), {
+      'status': StatusPesanan.selesai,
+      'selesaiPada': DateTime.now().millisecondsSinceEpoch,
+      'poinDiberikan': true,
+      if (p.metode == MetodeBayar.tunai) 'lunas': true,
+    });
+    if (!p.poinDiberikan && p.poinDidapat > 0) {
+      b.update(_akun.doc(p.uid), {'poin': FieldValue.increment(p.poinDidapat), 'poinPesanan': p.id});
+    }
+    await b.commit();
   }
 
   /// Pembeli membatalkan pesanan yang belum diproses. Poin dikembalikan.

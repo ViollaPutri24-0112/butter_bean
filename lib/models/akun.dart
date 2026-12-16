@@ -8,11 +8,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class Peran {
   static const pembeli = 'pembeli';
   static const admin = 'admin';
+  static const kurir = 'kurir';
   static const nonaktif = 'nonaktif';
-  static const bisaDipilih = [pembeli, admin, nonaktif];
+  static const bisaDipilih = [pembeli, kurir, admin, nonaktif];
 
   static String label(String p) => switch (p) {
         admin => 'Admin',
+        kurir => 'Kurir',
         nonaktif => 'Nonaktif',
         _ => 'Pembeli',
       };
@@ -44,8 +46,9 @@ class Akun {
   });
 
   bool get admin => peran == Peran.admin;
+  bool get kurir => peran == Peran.kurir;
   bool get nonaktif => peran == Peran.nonaktif;
-  bool get pembeli => !admin && !nonaktif;
+  bool get pembeli => !admin && !nonaktif && !kurir;
 
   String get inisial => nama.trim().isEmpty ? '?' : nama.trim()[0].toUpperCase();
   String get namaDepan => nama.trim().split(' ').first;

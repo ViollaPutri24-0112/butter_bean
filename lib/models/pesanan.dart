@@ -146,6 +146,12 @@ class Pesanan {
   final bool poinDiberikan;
   final int rating;
 
+  /// Kurir yang ditugaskan admin (kosong = belum ada).
+  final String kurirUid;
+  final String kurirNama;
+  final String kurirWa;
+  final DateTime? diambilPada;
+
   const Pesanan({
     required this.id,
     required this.nomor,
@@ -170,7 +176,14 @@ class Pesanan {
     this.selesaiPada,
     this.poinDiberikan = false,
     this.rating = 0,
+    this.kurirUid = '',
+    this.kurirNama = '',
+    this.kurirWa = '',
+    this.diambilPada,
   });
+
+  bool get adaKurir => kurirUid.isNotEmpty;
+  bool get bayarDiTempat => metode == MetodeBayar.tunai && !lunas;
 
   String get kode => '#BB${nomor.toString().padLeft(4, '0')}';
   bool get antar => cara == CaraAmbil.antar;
@@ -220,6 +233,10 @@ class Pesanan {
         'selesaiPada': selesaiPada?.millisecondsSinceEpoch,
         'poinDiberikan': poinDiberikan,
         'rating': rating,
+        'kurirUid': kurirUid,
+        'kurirNama': kurirNama,
+        'kurirWa': kurirWa,
+        'diambilPada': diambilPada?.millisecondsSinceEpoch,
       };
 
   factory Pesanan.dariMap(Map<String, dynamic> m, {required String id}) {
@@ -250,6 +267,10 @@ class Pesanan {
       selesaiPada: waktu(m['selesaiPada']),
       poinDiberikan: m['poinDiberikan'] as bool? ?? false,
       rating: (m['rating'] as num?)?.toInt() ?? 0,
+      kurirUid: m['kurirUid'] as String? ?? '',
+      kurirNama: m['kurirNama'] as String? ?? '',
+      kurirWa: m['kurirWa'] as String? ?? '',
+      diambilPada: waktu(m['diambilPada']),
     );
   }
 }

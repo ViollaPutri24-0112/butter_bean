@@ -2,13 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../data/foto_bawaan.dart';
 import '../models/menu.dart';
 import '../theme/app_theme.dart';
 
 // =====================================================================
 //  ILUSTRASI MENU
-//  Semua gambar menu digambar dengan kode (tanpa foto), jadi ringan
-//  dan bebas hak cipta. Pilihan gambar ada di kelas Gambar (models/menu.dart).
+//  Menu memakai FOTO ASLI (lihat data/foto_bawaan.dart). Ilustrasi yang
+//  digambar dengan kode dipakai sebagai cadangan selagi foto dimuat
+//  atau kalau tidak ada internet.
 // =====================================================================
 
 /// Gambar menu: FOTO ASLI kalau ada, kalau tidak ada / gagal dimuat
@@ -79,7 +81,13 @@ class FotoMenu extends StatelessWidget {
         loadingBuilder: (c, child, progres) => progres == null ? child : cadangan,
       );
     }
-    return Image.asset('assets/menu/$f', fit: fit, errorBuilder: gagal);
+    // File sendiri di assets/menu/ dulu; kalau tidak ada, foto bawaan dari internet.
+    final bawaan = fotoBawaan[f];
+    return Image.asset(
+      'assets/menu/$f',
+      fit: fit,
+      errorBuilder: bawaan == null ? gagal : (c, e, s) => FotoMenu(bawaan, cadangan: cadangan, fit: fit),
+    );
   }
 }
 

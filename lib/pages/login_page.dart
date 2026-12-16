@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../theme/responsive.dart';
 import '../widgets/animasi.dart';
 import '../models/menu.dart';
+import '../data/foto_bawaan.dart';
 import '../widgets/hiasan.dart';
 import '../widgets/ilustrasi_menu.dart';
 import '../widgets/motor_antar.dart';
@@ -281,31 +282,44 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Positioned.fill(
-                      left: 24,
-                      top: 18,
-                      child: DecoratedBox(
+                    // Foto asli dalam lingkaran berbingkai putih
+                    Positioned(
+                      left: 18,
+                      top: 8,
+                      width: 190,
+                      height: 190,
+                      child: Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withAlpha(gelap ? 18 : 140),
+                          border: Border.all(color: Colors.white, width: 6),
+                          boxShadow: const [
+                            BoxShadow(color: Color(0x33D65F1C), blurRadius: 24, offset: Offset(0, 10)),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: FotoMenu(
+                            fotoKepala,
+                            cadangan: CustomPaint(painter: LukisMenu(Gambar.kopiPanas, 0, uap: _ambang)),
+                          ),
                         ),
                       ),
                     ),
-                    Positioned(
-                      left: 34,
-                      top: 6,
-                      width: 175,
-                      height: 175,
-                      child: CustomPaint(painter: LukisMenu(Gambar.kopiPanas, 0, uap: _ambang)),
-                    ),
+                    // Lencana kecil
                     Positioned(
                       left: 0,
-                      bottom: 0,
-                      width: 100,
-                      height: 100,
-                      child: Transform.rotate(
-                        angle: -0.22,
-                        child: CustomPaint(painter: LukisMenu(Gambar.croissant, 0, piring: false)),
+                      bottom: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: Warna.kartu,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: bayangLembut,
+                        ),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.local_fire_department_rounded, size: 16, color: Warna.karamel),
+                          const SizedBox(width: 4),
+                          Text('Fresh tiap pagi', style: Huruf.isi(12, tebal: FontWeight.w700, warna: Warna.judul)),
+                        ]),
                       ),
                     ),
                   ],
@@ -365,8 +379,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       children: [
         DecoratedBox(decoration: gradasiKopi(radius: 0)),
         // Foto sampul (assets/menu/sampul.jpg) kalau ada, ditimpa oranye transparan.
-        Image.asset('assets/menu/sampul.jpg',
-            fit: BoxFit.cover, errorBuilder: (c, e, s) => const SizedBox()),
+        const FotoMenu('sampul.jpg', cadangan: SizedBox()),
         const DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

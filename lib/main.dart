@@ -5,6 +5,7 @@ import 'admin/admin_shell.dart';
 import 'firebase_options.dart';
 import 'pages/login_page.dart';
 import 'pages/perkenalan_page.dart';
+import 'kurir/kurir_shell.dart';
 import 'pages/splash_page.dart';
 import 'pembeli/pembeli_shell.dart';
 import 'services/auth_service.dart';
@@ -92,6 +93,8 @@ class _GerbangState extends State<Gerbang> {
           halaman = const LoginPage(key: ValueKey('masuk'));
         } else if (a.akun!.nonaktif) {
           halaman = const NonaktifPage(key: ValueKey('nonaktif'));
+        } else if (a.akun!.kurir) {
+          halaman = const KurirShell(key: ValueKey('kurir'));
         } else if (a.akun!.admin) {
           halaman = const AdminShell(key: ValueKey('admin'));
         } else {

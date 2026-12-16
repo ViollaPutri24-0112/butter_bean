@@ -156,6 +156,49 @@ class LacakPage extends StatelessWidget {
                   Muncul(urutan: 2, child: _Tahapan(tahap: [for (final t in tahap) t.$2], posisi: posisi)),
                 ],
 
+                // ---------- Kurir pengantar ----------
+                if (p.antar && p.adaKurir && p.status != StatusPesanan.batal) ...[
+                  const SizedBox(height: 18),
+                  Muncul(
+                    urutan: 3,
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Warna.kartu,
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: bayangLembut,
+                      ),
+                      child: Row(children: [
+                        CircleAvatar(
+                          radius: 24,
+                          backgroundColor: Warna.karamelMuda,
+                          child: Icon(Icons.delivery_dining_rounded, color: Warna.karamel, size: 28),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(p.kurirNama, style: Huruf.isi(15, tebal: FontWeight.w700)),
+                            Text(
+                              p.status == StatusPesanan.selesai
+                                  ? 'Sudah mengantar pesananmu'
+                                  : p.status == StatusPesanan.diantar
+                                      ? 'Sedang menuju rumahmu'
+                                      : 'Kurirmu, menunggu pesanan siap',
+                              style: Huruf.isi(12.5, warna: Warna.abu),
+                            ),
+                          ]),
+                        ),
+                        if (p.kurirWa.isNotEmpty && p.aktif)
+                          IconButton.filledTonal(
+                            tooltip: 'Chat kurir',
+                            onPressed: () => kirimWa(p.kurirWa, 'Halo ${p.kurirNama}, saya ${p.nama} soal pesanan ${p.kode}.'),
+                            icon: const Icon(Icons.chat_rounded),
+                          ),
+                      ]),
+                    ),
+                  ),
+                ],
+
                 // ---------- Bayar online ----------
                 if (bisaBayarOnline) ...[
                   const SizedBox(height: 18),
