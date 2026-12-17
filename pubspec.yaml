@@ -17,6 +17,9 @@ dependencies:
   pdf: any
   printing: any
   qr_flutter: any
+  flutter_map: any
+  latlong2: any
+  http: any
 
 dev_dependencies:
   flutter_test:

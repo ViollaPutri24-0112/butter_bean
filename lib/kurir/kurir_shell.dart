@@ -11,7 +11,7 @@ import '../theme/app_theme.dart';
 import '../widgets/animasi.dart';
 import '../widgets/hiasan.dart';
 import '../widgets/kerangka.dart';
-import '../widgets/motor_antar.dart';
+import '../widgets/peta_asli.dart';
 import '../widgets/ui_dasar.dart';
 
 // =====================================================================
@@ -117,7 +117,13 @@ class _AntaranPage extends StatelessWidget {
               // ---------- Peta pengantaran yang sedang berjalan ----------
               if (berjalan.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Muncul(urutan: 2, child: _PetaBerjalan(p: berjalan.first)),
+                Muncul(
+                  urutan: 2,
+                  child: PetaAsli(
+                    p: berjalan.first,
+                    label: 'Mengantar ${berjalan.first.kode} · ${berjalan.first.namaDepanPembeli}',
+                  ),
+                ),
               ],
 
               // ---------- Antaran yang belum ada kurirnya ----------
@@ -193,57 +199,6 @@ class _Garis extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Container(width: 1, height: 40, color: const Color(0x40FFFFFF));
-}
-
-/// Peta simulasi: motor berangkat dari kafe menuju rumah pembeli, berulang.
-class _PetaBerjalan extends StatefulWidget {
-  final Pesanan p;
-  const _PetaBerjalan({required this.p});
-
-  @override
-  State<_PetaBerjalan> createState() => _PetaBerjalanState();
-}
-
-class _PetaBerjalanState extends State<_PetaBerjalan> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 7))..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Container(
-        height: 190,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Tema.instance.gelap ? Warna.kartu : Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: bayangLembut,
-        ),
-        child: Stack(children: [
-          Positioned.fill(
-            child: AnimatedBuilder(
-              animation: _c,
-              builder: (context, _) => CustomPaint(
-                painter: PetaMotor(Curves.easeInOut.transform(_c.value), gelap: Tema.instance.gelap),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 12,
-            top: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(color: Warna.karamel, borderRadius: BorderRadius.circular(20)),
-              child: Text('Mengantar ${widget.p.kode} · ${widget.p.namaDepanPembeli}',
-                  style: Huruf.isi(12, tebal: FontWeight.w700, warna: Colors.white)),
-            ),
-          ),
-        ]),
-      );
 }
 
 extension on Pesanan {

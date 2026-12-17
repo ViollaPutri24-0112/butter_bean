@@ -11,6 +11,7 @@ import '../services/whatsapp.dart';
 import '../theme/app_theme.dart';
 import '../theme/responsive.dart';
 import '../widgets/animasi.dart';
+import '../widgets/peta_asli.dart';
 import '../widgets/ilustrasi_menu.dart';
 import '../widgets/ui_dasar.dart';
 import 'bayar_page.dart';
@@ -154,6 +155,18 @@ class LacakPage extends StatelessWidget {
                 if (p.status != StatusPesanan.batal) ...[
                   const SizedBox(height: 18),
                   Muncul(urutan: 2, child: _Tahapan(tahap: [for (final t in tahap) t.$2], posisi: posisi)),
+                ],
+
+                // ---------- Peta asli pengantaran ----------
+                if (p.antar && (p.status == StatusPesanan.siap || p.status == StatusPesanan.diantar)) ...[
+                  const SizedBox(height: 18),
+                  Muncul(
+                    urutan: 3,
+                    child: PetaAsli(
+                      p: p,
+                      label: p.status == StatusPesanan.diantar ? 'Kurir menuju rumahmu' : 'Siap diantar dari kafe',
+                    ),
+                  ),
                 ],
 
                 // ---------- Kurir pengantar ----------

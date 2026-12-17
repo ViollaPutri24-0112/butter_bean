@@ -13,7 +13,6 @@ rules_version = '2';
 //
 //  --- BUTTER & BEAN (koleksi berawalan bb_) ---
 //  pembeli   : lihat menu, pesan, lihat pesanannya sendiri, poin & favorit
-//  kurir     : lihat pesanan antar, ambil antaran, tandai sampai
 //  admin     : semua pesanan, menu, voucher, profil kafe, peran akun
 //  Pemilik KILAP otomatis menjadi admin Butter & Bean.
 // =====================================================================
@@ -177,7 +176,7 @@ service cloud.firestore {
     match /bb_pesanan/{id} {
       allow read: if bbAdmin()
                   || (bbAktif() && resource.data.uid == request.auth.uid)
-                  || (bbKurir() && resource.data.get('cara', '') == 'antar');
+                  || (bbKurir() && resource.data.get('kurirUid', '') == request.auth.uid);
       allow create: if bbAktif()
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.status == 'baru'
@@ -201,12 +200,6 @@ service cloud.firestore {
                             && request.resource.data.rating >= 1
                             && request.resource.data.rating <= 5)
                         ))
-                    // kurir: mengambil sendiri antaran yang belum ada kurirnya
-                    || (bbKurir() && resource.data.get('cara', '') == 'antar'
-                        && resource.data.get('kurirUid', '') == ''
-                        && !(resource.data.status in ['selesai', 'batal'])
-                        && request.resource.data.kurirUid == request.auth.uid
-                        && hanyaUbah(['kurirUid', 'kurirNama', 'kurirWa']))
                     // kurir: ambil pesanan lalu tandai sudah sampai
                     || (bbKurir() && resource.data.get('kurirUid', '') == request.auth.uid
                         && (

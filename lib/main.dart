@@ -71,7 +71,7 @@ class _GerbangState extends State<Gerbang> {
   void initState() {
     super.initState();
     if (!_pembukaSelesai) {
-      Future.delayed(const Duration(milliseconds: 4000), () {
+      Future.delayed(const Duration(milliseconds: 3000), () {
         _pembukaSelesai = true;
         if (mounted) setState(() {});
       });
