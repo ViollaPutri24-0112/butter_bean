@@ -16,8 +16,9 @@ import '../widgets/ui_dasar.dart';
 
 // =====================================================================
 //  MENU KURIR: Antaran · Riwayat · Akun
-//  Kurir hanya melihat pesanan yang ditugaskan admin kepadanya.
-//  Alur: pesanan "siap" -> Ambil pesanan -> "diantar" -> Sudah sampai.
+//  Kurir melihat semua pesanan yang diantar. Yang belum ada kurirnya
+//  bisa diambil sendiri ("Ambil antaran ini"), atau dipilihkan admin.
+//  Alur: Ambil antaran -> pesanan "siap" -> Ambil pesanan -> Sudah sampai.
 // =====================================================================
 
 final ValueNotifier<int> tabKurir = ValueNotifier(0);
@@ -62,13 +63,17 @@ class _AntaranPage extends StatelessWidget {
         builder: (context, _) {
           final d = DataKafe.instance;
           final akun = AuthService.instance.akun;
-          final aktif = d.pesanan.where((p) => p.aktif).toList()
+          final saya = akun?.uid ?? '';
+          final aktif = d.pesanan.where((p) => p.aktif && p.kurirUid == saya).toList()
             ..sort((a, b) {
               final u = _urut(a).compareTo(_urut(b));
               return u != 0 ? u : a.dibuat.compareTo(b.dibuat);
             });
-          final selesaiHariIni =
-              d.pesanan.where((p) => p.status == StatusPesanan.selesai && _hariIni(p.selesaiPada)).toList();
+          final tersedia = d.pesanan.where((p) => p.aktif && !p.adaKurir).toList()
+            ..sort((a, b) => a.dibuat.compareTo(b.dibuat));
+          final selesaiHariIni = d.pesanan
+              .where((p) => p.kurirUid == saya && p.status == StatusPesanan.selesai && _hariIni(p.selesaiPada))
+              .toList();
           final tunaiHariIni = selesaiHariIni
               .where((p) => p.metode == MetodeBayar.tunai)
               .fold<int>(0, (a, p) => a + p.total);
@@ -115,8 +120,31 @@ class _AntaranPage extends StatelessWidget {
                 Muncul(urutan: 2, child: _PetaBerjalan(p: berjalan.first)),
               ],
 
+              // ---------- Antaran yang belum ada kurirnya ----------
+              if (tersedia.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                Row(children: [
+                  Text('Antaran tersedia', style: Huruf.isi(17, tebal: FontWeight.w700)),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                    decoration: BoxDecoration(color: Warna.karamel, borderRadius: BorderRadius.circular(20)),
+                    child: Text('${tersedia.length}',
+                        style: Huruf.isi(12.5, tebal: FontWeight.w700, warna: Colors.white)),
+                  ),
+                ]),
+                const SizedBox(height: 4),
+                Text('Belum ada kurirnya. Ambil supaya jadi tugasmu.', style: Huruf.isi(13, warna: Warna.abu)),
+                const SizedBox(height: 10),
+                for (final p in tersedia)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: _KartuAntaran(p),
+                  ),
+              ],
+
               const SizedBox(height: 22),
-              Text('Daftar antaran', style: Huruf.isi(17, tebal: FontWeight.w700)),
+              Text('Tugas antaranku', style: Huruf.isi(17, tebal: FontWeight.w700)),
               const SizedBox(height: 10),
               if (!d.siap)
                 const Padding(
@@ -124,8 +152,10 @@ class _AntaranPage extends StatelessWidget {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (aktif.isEmpty)
-                const PesanKosong(
-                  'Belum ada antaran. Admin akan menugaskan pesanan ke kamu.',
+                PesanKosong(
+                  tersedia.isEmpty
+                      ? 'Belum ada pesanan yang perlu diantar.'
+                      : 'Belum ada tugas. Ambil salah satu antaran tersedia di atas.',
                   ikon: Icons.delivery_dining_rounded,
                 )
               else
@@ -252,7 +282,15 @@ class _KartuAntaranState extends State<_KartuAntaran> {
     final p = widget.p;
     final d = DataKafe.instance;
 
-    final Widget tombol = switch (p.status) {
+    final punyaku = p.kurirUid == AuthService.instance.akun?.uid;
+    final Widget tombol = !punyaku
+        ? _TombolAksi(
+            teks: 'Ambil antaran ini',
+            ikon: Icons.add_task_rounded,
+            proses: _proses,
+            onTap: () => _jalankan(() => d.kurirKlaim(p), 'Antaran ${p.kode} jadi tugasmu ✓'),
+          )
+        : switch (p.status) {
       StatusPesanan.siap => _TombolAksi(
           teks: 'Ambil pesanan',
           ikon: Icons.shopping_bag_rounded,
@@ -286,7 +324,7 @@ class _KartuAntaranState extends State<_KartuAntaran> {
             Text('Masih disiapkan kafe', style: Huruf.isi(14, tebal: FontWeight.w600, warna: Warna.abu)),
           ]),
         ),
-    };
+          };
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -417,7 +455,8 @@ class _RiwayatPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: DataKafe.instance,
         builder: (context, _) {
-          final selesai = DataKafe.instance.pesanan.where((p) => !p.aktif).toList()
+          final saya = AuthService.instance.akun?.uid ?? '';
+          final selesai = DataKafe.instance.pesanan.where((p) => !p.aktif && p.kurirUid == saya).toList()
             ..sort((a, b) => (b.selesaiPada ?? b.dibuat).compareTo(a.selesaiPada ?? a.dibuat));
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),

@@ -75,7 +75,9 @@ class DataKafe extends ChangeNotifier {
     final q = akun.admin
         ? _pesanan
         : akun.kurir
-            ? _pesanan.where('kurirUid', isEqualTo: akun.uid)
+            // Kurir melihat semua pesanan antar: yang belum ada kurirnya
+            // bisa ia ambil sendiri, dan yang sudah jadi tugasnya.
+            ? _pesanan.where('cara', isEqualTo: CaraAmbil.antar)
             : _pesanan.where('uid', isEqualTo: akun.uid);
 
     _sub.add(_umum.snapshots().listen((d) {
@@ -171,7 +173,11 @@ class DataKafe extends ChangeNotifier {
     final klaimLama = bagian.length > 1 ? bagian[1] : null;
     final kurirLama = bagian.length > 2 ? bagian[2] : '';
     if (akun.kurir) {
+      final punyaku = p.kurirUid == akun.uid;
+      if (!punyaku && p.adaKurir) return null; // tugas kurir lain
       if (lama == null && p.aktif) return '🛵 Antaran baru ${p.kode} untuk ${p.nama}';
+      if (!p.adaKurir && kurirLama.isNotEmpty) return null;
+      if (punyaku && kurirLama != akun.uid && p.aktif) return '🛵 Kamu ditugaskan mengantar ${p.kode}';
       if (statusLama != p.status && p.status == StatusPesanan.siap) {
         return '📦 Pesanan ${p.kode} sudah siap, silakan diambil';
       }
@@ -278,6 +284,12 @@ class DataKafe extends ChangeNotifier {
         'kurirNama': k?.nama ?? '',
         'kurirWa': k?.wa ?? '',
       }));
+
+  /// Kurir mengambil sendiri antaran yang belum ada kurirnya.
+  Future<void> kurirKlaim(Pesanan p) {
+    final a = _akunAktif!;
+    return _pesanan.doc(p.id).update({'kurirUid': a.uid, 'kurirNama': a.nama, 'kurirWa': a.wa});
+  }
 
   /// Kurir mengambil pesanan di kafe dan mulai mengantar.
   Future<void> kurirAmbil(Pesanan p) => _pesanan.doc(p.id).update({
