@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../theme/responsive.dart';
 import '../widgets/animasi.dart';
 import '../widgets/peta_asli.dart';
+import '../widgets/ulasan.dart';
 import '../widgets/ilustrasi_menu.dart';
 import '../widgets/ui_dasar.dart';
 import 'bayar_page.dart';
@@ -491,36 +492,61 @@ class _Jalan extends CustomPainter {
   bool shouldRepaint(_Jalan old) => old.t != t;
 }
 
-/// Beri bintang setelah pesanan selesai.
+/// Ulasan setelah pesanan selesai (bintang + komentar per menu).
 class _Nilai extends StatelessWidget {
   final Pesanan p;
   const _Nilai(this.p);
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Warna.kuningMuda,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(children: [
-          Text(p.rating > 0 ? 'Terima kasih atas nilaimu!' : 'Bagaimana rasanya?',
-              style: Huruf.isi(15, tebal: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 1; i <= 5; i++)
-                IconButton(
-                  onPressed: p.rating > 0 ? null : () => DataKafe.instance.beriNilai(p, i),
-                  icon: Icon(
-                    i <= p.rating ? Icons.star_rounded : Icons.star_outline_rounded,
-                    size: 34,
-                    color: i <= p.rating ? const Color(0xFFFFB300) : Warna.abu,
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: DataKafe.instance,
+        builder: (context, _) {
+          final sudah = DataKafe.instance.sudahDiulas(p);
+          final punyaku = DataKafe.instance.ulasan.where((u) => u.pesananId == p.id).toList();
+          return Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: Warna.kuningMuda, borderRadius: BorderRadius.circular(18)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                const Icon(Icons.rate_review_rounded, color: Color(0xFFFFB300)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(sudah ? 'Terima kasih atas ulasanmu!' : 'Bagaimana rasanya?',
+                      style: Huruf.isi(15, tebal: FontWeight.w700)),
+                ),
+              ]),
+              const SizedBox(height: 8),
+              if (sudah)
+                for (final u in punyaku)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Expanded(child: Text(u.menuNama, style: Huruf.isi(13.5, tebal: FontWeight.w600))),
+                        BarisBintang(u.bintang, ukuran: 15),
+                      ]),
+                      if (u.komentar.isNotEmpty)
+                        Text('"${u.komentar}"', style: Huruf.isi(12.5, warna: Warna.abu, tinggi: 1.4)),
+                    ]),
+                  )
+              else ...[
+                Text('Beri bintang & komentar untuk tiap menu, seperti di Shopee.',
+                    style: Huruf.isi(13, warna: Warna.abu)),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton.icon(
+                    onPressed: () => bukaFormUlasan(context, p),
+                    icon: const Icon(Icons.star_rounded),
+                    label: Text('Beri ulasan', style: Huruf.isi(15, tebal: FontWeight.w700, warna: Colors.white)),
+                    style: FilledButton.styleFrom(backgroundColor: Warna.karamel, shape: const StadiumBorder()),
                   ),
                 ),
-            ],
-          ),
-        ]),
+              ],
+            ]),
+          );
+        },
       );
 }

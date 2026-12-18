@@ -6,6 +6,7 @@ import '../services/auth_service.dart';
 import '../services/keranjang.dart';
 import '../theme/app_theme.dart';
 import 'ilustrasi_menu.dart';
+import 'ulasan.dart';
 
 // =====================================================================
 //  KOMPONEN MENU: kartu populer, baris menu, tombol +, bar keranjang
@@ -94,7 +95,8 @@ class KartuMenuPopuler extends StatelessWidget {
               const SizedBox(height: 8),
               Text(menu.nama,
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: Huruf.isi(14, tebal: FontWeight.w700)),
-              Text(menu.kategori, style: Huruf.isi(11.5, warna: Warna.abu)),
+              const SizedBox(height: 2),
+              BintangMenu(menu.id, ukuran: 11.5, tambahan: menu.kategori),
               const SizedBox(height: 6),
               Row(children: [
                 Expanded(
@@ -162,7 +164,9 @@ class BarisMenu extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Huruf.isi(12, warna: Warna.abu, tinggi: 1.35)),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
+                    BintangMenu(menu.id),
+                    const SizedBox(height: 4),
                     Row(children: [
                       Expanded(
                         child: Text(habis ? 'Habis' : rupiah(menu.harga),

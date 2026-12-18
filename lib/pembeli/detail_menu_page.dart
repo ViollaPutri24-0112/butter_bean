@@ -9,6 +9,7 @@ import '../widgets/animasi.dart';
 import '../widgets/ilustrasi_menu.dart';
 import '../widgets/kartu_menu.dart';
 import '../widgets/ui_dasar.dart';
+import '../widgets/ulasan.dart';
 
 // =====================================================================
 //  DETAIL & KUSTOM MENU
@@ -166,6 +167,8 @@ class _DetailMenuPageState extends State<DetailMenuPage> {
                           ],
                         ),
                       ),
+                      const SizedBox(height: 4),
+                      BintangMenu(m.id, ukuran: 13, tambahan: m.kategori),
                       const SizedBox(height: 6),
                       Text(m.deskripsi, style: Huruf.isi(14, warna: Warna.abu, tinggi: 1.5)),
 
@@ -223,6 +226,10 @@ class _DetailMenuPageState extends State<DetailMenuPage> {
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                         ),
                       ),
+
+                      // ---------- Penilaian produk (ulasan pembeli) ----------
+                      const SizedBox(height: 18),
+                      PenilaianProduk(m),
                     ]),
                   ),
                 ],

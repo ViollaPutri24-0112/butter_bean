@@ -8,6 +8,7 @@ import '../models/akun.dart';
 import '../models/menu.dart';
 import '../models/pengaturan.dart';
 import '../models/pesanan.dart';
+import '../models/ulasan.dart';
 import '../theme/app_theme.dart' show rupiah;
 import '../widgets/ui_dasar.dart' show pesanGlobal;
 
@@ -17,6 +18,7 @@ import '../widgets/ui_dasar.dart' show pesanGlobal;
 //    bb_pesanan/{id}         pesanan pembeli
 //    bb_pengaturan/umum      profil kafe, ongkir, voucher
 //    bb_pengaturan/nomor     penghitung nomor pesanan
+//    bb_ulasan/{id}          bintang & komentar pembeli per menu
 // =====================================================================
 
 /// Satu pemberitahuan di dalam aplikasi (lonceng 🔔).
@@ -36,10 +38,12 @@ class DataKafe extends ChangeNotifier {
   CollectionReference<Map<String, dynamic>> get _pesanan => _db.collection('bb_pesanan');
   DocumentReference<Map<String, dynamic>> get _umum => _db.collection('bb_pengaturan').doc('umum');
   CollectionReference<Map<String, dynamic>> get _akun => _db.collection('bb_akun');
+  CollectionReference<Map<String, dynamic>> get _ulasan => _db.collection('bb_ulasan');
 
   Pengaturan pengaturan = const Pengaturan();
   List<Menu> menu = [];
   List<Pesanan> pesanan = [];
+  List<Ulasan> ulasan = [];
   bool siap = false;
 
   final List<Kabar> kabar = [];
@@ -101,6 +105,16 @@ class DataKafe extends ChangeNotifier {
       notifyListeners();
     }, onError: _galat));
 
+    // Ulasan semua menu. Kalau gagal (misal aturan belum di-Publish),
+    // cukup dikosongkan; data lain tetap jalan.
+    _sub.add(_ulasan.orderBy('dibuat', descending: true).limit(500).snapshots().listen((s) {
+      ulasan = s.docs.map((d) => Ulasan.dariMap(d.data(), id: d.id)).toList();
+      notifyListeners();
+    }, onError: (Object _) {
+      ulasan = [];
+      notifyListeners();
+    }));
+
     _sub.add(q.snapshots().listen((s) {
       pesanan = s.docs.map((d) => Pesanan.dariMap(d.data(), id: d.id)).toList()
         ..sort((a, b) => b.dibuat.compareTo(a.dibuat));
@@ -121,6 +135,7 @@ class DataKafe extends ChangeNotifier {
     kabar.clear();
     belumDibaca = 0;
     pesanan = [];
+    ulasan = [];
     siap = false;
   }
 
@@ -284,6 +299,43 @@ class DataKafe extends ChangeNotifier {
         'kurirNama': k?.nama ?? '',
         'kurirWa': k?.wa ?? '',
       }));
+
+  // ------------------------------------------------------------------
+  //  Ulasan
+  // ------------------------------------------------------------------
+
+  List<Ulasan> ulasanMenu(String menuId) => ulasan.where((u) => u.menuId == menuId).toList();
+
+  NilaiMenu nilaiMenu(String menuId) => NilaiMenu.dari(ulasanMenu(menuId));
+
+  bool sudahDiulas(Pesanan p) => ulasan.any((u) => u.pesananId == p.id && u.uid == _akunAktif?.uid);
+
+  /// [isi]: menuId -> (bintang, komentar). Nilai pesanan ikut diisi
+  /// (rata-rata bintang) supaya rekap admin tetap jalan.
+  Future<void> kirimUlasan(Pesanan p, Map<String, (int, String)> isi) async {
+    final a = _akunAktif!;
+    final b = _db.batch();
+    final namaMenu = {for (final i in p.items) i.menuId: i.nama};
+    var total = 0;
+    for (final e in isi.entries) {
+      total += e.value.$1;
+      final u = Ulasan(
+        menuId: e.key,
+        menuNama: namaMenu[e.key] ?? '',
+        uid: a.uid,
+        nama: a.nama,
+        bintang: e.value.$1,
+        komentar: e.value.$2.trim(),
+        pesananId: p.id,
+        dibuat: DateTime.now(),
+      );
+      b.set(_ulasan.doc('${p.id}_${e.key}'), u.keMap());
+    }
+    if (p.rating == 0 && isi.isNotEmpty) {
+      b.update(_pesanan.doc(p.id), {'rating': (total / isi.length).round().clamp(1, 5)});
+    }
+    await b.commit();
+  }
 
   /// Kurir mengambil sendiri antaran yang belum ada kurirnya.
   Future<void> kurirKlaim(Pesanan p) {

@@ -15,6 +15,7 @@ rules_version = '2';
 //  pembeli   : lihat menu, pesan, lihat pesanannya sendiri, poin & favorit
 //  kurir     : lihat pesanan antar, ambil antaran, tandai sampai
 //  admin     : semua pesanan, menu, voucher, profil kafe, peran akun
+//  ulasan    : pembeli memberi bintang & komentar per menu setelah selesai
 //  Pemilik KILAP otomatis menjadi admin Butter & Bean.
 // =====================================================================
 service cloud.firestore {
@@ -224,6 +225,26 @@ service cloud.firestore {
                             && request.resource.data.poinDiberikan == true
                             && hanyaUbah(['status', 'selesaiPada', 'poinDiberikan', 'lunas']))
                         ));
+      allow delete: if bbAdmin();
+    }
+
+    // ---------- Ulasan menu ----------
+    // Satu ulasan per menu per pesanan (id = pesananId_menuId), hanya
+    // dari pemilik pesanan yang sudah selesai. Tidak bisa diubah.
+    match /bb_ulasan/{id} {
+      allow read: if bbAktif();
+      allow create: if bbAktif()
+                    && request.resource.data.uid == request.auth.uid
+                    && id == request.resource.data.pesananId + '_' + request.resource.data.menuId
+                    && request.resource.data.bintang is int
+                    && request.resource.data.bintang >= 1
+                    && request.resource.data.bintang <= 5
+                    && request.resource.data.komentar is string
+                    && request.resource.data.komentar.size() <= 300
+                    && get(/databases/$(database)/documents/bb_pesanan/$(request.resource.data.pesananId)).data.uid
+                         == request.auth.uid
+                    && get(/databases/$(database)/documents/bb_pesanan/$(request.resource.data.pesananId)).data.status
+                         == 'selesai';
       allow delete: if bbAdmin();
     }
 
