@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../widgets/animasi.dart';
 import '../widgets/hiasan.dart';
 import '../widgets/ilustrasi_menu.dart';
+import '../widgets/info_tutup.dart';
 import '../widgets/kartu_menu.dart';
 import '../widgets/ulasan.dart';
 import '../widgets/voucher.dart';
@@ -132,6 +133,9 @@ class BerandaPage extends StatelessWidget {
                     ),
                   ]),
                 ),
+
+                // ---------- Kafe tutup? ----------
+                const InfoTutup(padding: EdgeInsets.fromLTRB(20, 16, 20, 0)),
 
                 // ---------- Pesanan aktif ----------
                 for (final p in aktif.take(2))

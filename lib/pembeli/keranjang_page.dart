@@ -8,6 +8,7 @@ import '../services/keranjang.dart';
 import '../theme/app_theme.dart';
 import '../theme/responsive.dart';
 import '../widgets/ilustrasi_menu.dart';
+import '../widgets/info_tutup.dart';
 import '../widgets/kartu_menu.dart';
 import '../widgets/ui_dasar.dart';
 import '../widgets/voucher.dart';
@@ -72,6 +73,10 @@ class _KeranjangPageState extends State<KeranjangPage> {
       };
 
   Future<void> _pesan() async {
+    if (!DataKafe.instance.pengaturan.bukaSekarang) {
+      tampilkanPesan(context, 'Kafe sedang tutup, coba lagi saat jam buka ya');
+      return;
+    }
     final a = AuthService.instance.akun!;
     final k = Keranjang.instance;
     if (k.kosong) return;
@@ -430,10 +435,19 @@ class _KeranjangPageState extends State<KeranjangPage> {
                 ),
                 child: SafeArea(
                   top: false,
-                  child: TombolUtama(
-                    teks: _mengirim ? 'Mengirim pesanan...' : 'Pesan sekarang · ${rupiah(total)}',
-                    panah: false,
-                    onPressed: _mengirim ? null : _pesan,
+                  child: StatusBuka(
+                    builder: (context, buka) => Column(mainAxisSize: MainAxisSize.min, children: [
+                      if (!buka) const InfoTutup(padding: EdgeInsets.only(bottom: 10)),
+                      TombolUtama(
+                        teks: _mengirim
+                            ? 'Mengirim pesanan...'
+                            : buka
+                                ? 'Pesan sekarang · ${rupiah(total)}'
+                                : 'Kafe tutup · belum bisa pesan',
+                        panah: false,
+                        onPressed: _mengirim || !buka ? null : _pesan,
+                      ),
+                    ]),
                   ),
                 ),
               ),

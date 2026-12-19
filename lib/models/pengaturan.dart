@@ -39,6 +39,9 @@ class Pengaturan {
   final int ongkir;
   final List<Promo> daftarPromo;
 
+  /// Admin menutup kafe sementara (misal libur), di luar jam buka.
+  final bool tutupSementara;
+
   const Pengaturan({
     this.namaKafe = 'Butter & Bean',
     this.waUsaha = '',
@@ -50,7 +53,37 @@ class Pengaturan {
       Promo('BUTTER20', 20, minimal: 50000),
       Promo('NGOPIBARENG', 25, minimal: 100000),
     ],
+    this.tutupSementara = false,
   });
+
+  /// Jam buka & tutup dalam menit dari teks seperti "07.00 – 21.00".
+  /// null kalau teksnya tidak terbaca (dianggap selalu buka).
+  (int, int)? get rentangBuka {
+    final m = RegExp(r'(\d{1,2})[.:](\d{2})\D+(\d{1,2})[.:](\d{2})').firstMatch(jamBuka);
+    if (m == null) return null;
+    int g(int i) => int.parse(m.group(i)!);
+    return (g(1) * 60 + g(2), g(3) * 60 + g(4));
+  }
+
+  /// Apakah kafe buka pada waktu [t] (jam di HP/laptop pembeli).
+  bool bukaPada(DateTime t) {
+    if (tutupSementara) return false;
+    final r = rentangBuka;
+    if (r == null) return true;
+    final n = t.hour * 60 + t.minute;
+    final (buka, tutup) = r;
+    return buka <= tutup ? (n >= buka && n < tutup) : (n >= buka || n < tutup);
+  }
+
+  bool get bukaSekarang => bukaPada(DateTime.now());
+
+  /// "07.00" — jam buka berikutnya, untuk tulisan "Buka lagi pukul ...".
+  String get jamBukaLagi {
+    final r = rentangBuka;
+    if (r == null) return '';
+    String dua(int x) => x.toString().padLeft(2, '0');
+    return '${dua(r.$1 ~/ 60)}.${dua(r.$1 % 60)}';
+  }
 
   /// Hadiah poin (tetap, sama untuk semua).
   static const daftarHadiah = [
@@ -74,6 +107,7 @@ class Pengaturan {
     String? jamBuka,
     int? ongkir,
     List<Promo>? daftarPromo,
+    bool? tutupSementara,
   }) =>
       Pengaturan(
         namaKafe: namaKafe ?? this.namaKafe,
@@ -82,6 +116,7 @@ class Pengaturan {
         jamBuka: jamBuka ?? this.jamBuka,
         ongkir: ongkir ?? this.ongkir,
         daftarPromo: daftarPromo ?? this.daftarPromo,
+        tutupSementara: tutupSementara ?? this.tutupSementara,
       );
 
   Map<String, dynamic> keMap() => {
@@ -91,6 +126,7 @@ class Pengaturan {
         'jamBuka': jamBuka,
         'ongkir': ongkir,
         'daftarPromo': daftarPromo.map((p) => p.keMap()).toList(),
+        'tutupSementara': tutupSementara,
       };
 
   factory Pengaturan.dariMap(Map<String, dynamic> m) {
@@ -106,6 +142,7 @@ class Pengaturan {
               .map((e) => Promo.dariMap(Map<String, dynamic>.from(e as Map)))
               .toList()
           : d.daftarPromo,
+      tutupSementara: m['tutupSementara'] as bool? ?? false,
     );
   }
 }

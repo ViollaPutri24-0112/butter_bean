@@ -75,6 +75,21 @@ class LainnyaAdminPage extends StatelessWidget {
                 activeTrackColor: Warna.kopi,
                 onChanged: (_) => Tema.instance.ganti(),
               ),
+              SwitchListTile(
+                secondary: Icon(Icons.nightlight_outlined, color: Warna.kopi),
+                title: Text('Tutup sementara', style: Huruf.isi(15, tebal: FontWeight.w600)),
+                subtitle: Text(
+                  p.tutupSementara
+                      ? 'Pembeli tidak bisa memesan sampai ini dimatikan'
+                      : p.bukaSekarang
+                          ? 'Sekarang buka · ${p.jamBuka}'
+                          : 'Sekarang di luar jam buka · ${p.jamBuka}',
+                  style: Huruf.isi(12.5, warna: Warna.abu),
+                ),
+                value: p.tutupSementara,
+                activeTrackColor: Warna.kopi,
+                onChanged: (v) => DataKafe.instance.simpanPengaturan(p.salin(tutupSementara: v)),
+              ),
               _Menu(
                 ikon: Icons.chat_outlined,
                 judul: 'Nomor WhatsApp kafe',
