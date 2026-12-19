@@ -66,6 +66,17 @@ jobs:
         run: |
           flutter pub get
           flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+          # Matikan cache lama browser: service worker baru ini menghapus
+          # dirinya sendiri + semua cache, jadi pengunjung selalu dapat versi terbaru.
+          cat > build/web/flutter_service_worker.js <<'SW'
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('activate', (e) => {
+            e.waitUntil((async () => {
+              for (const k of await caches.keys()) { await caches.delete(k); }
+              await self.registration.unregister();
+            })());
+          });
+          SW
 
       - name: Siapkan Pages
         uses: actions/configure-pages@v5
