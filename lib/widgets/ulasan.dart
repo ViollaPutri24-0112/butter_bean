@@ -7,6 +7,7 @@ import '../models/ulasan.dart';
 import '../services/data_kafe.dart';
 import '../theme/app_theme.dart';
 import 'ilustrasi_menu.dart';
+import 'kartu_menu.dart' show bukaDetailMenu;
 import 'ui_dasar.dart';
 
 // =====================================================================
@@ -15,6 +16,7 @@ import 'ui_dasar.dart';
 //  - PenilaianProduk  : ringkasan + 3 ulasan terbaru di detail menu
 //  - SemuaUlasanPage  : semua ulasan + saring per bintang
 //  - bukaFormUlasan   : pembeli memberi bintang & komentar per menu
+//  - KataPembeli      : ulasan terbaru semua menu di Beranda
 // =====================================================================
 
 const _kuningBintang = Color(0xFFFFB300);
@@ -413,6 +415,197 @@ class _FormUlasanState extends State<_FormUlasan> {
               ),
             ],
           ),
+        ),
+      );
+}
+
+// ---------------------------------------------------------------------
+//  "Kata Pembeli" di Beranda: ulasan terbaru semua menu
+// ---------------------------------------------------------------------
+
+Menu? _cariMenu(String id) {
+  for (final m in DataKafe.instance.menu) {
+    if (m.id == id) return m;
+  }
+  return null;
+}
+
+class KataPembeli extends StatelessWidget {
+  const KataPembeli({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: DataKafe.instance,
+        builder: (context, _) {
+          final semua = DataKafe.instance.ulasan;
+          if (semua.isEmpty) return const SizedBox.shrink();
+          final n = NilaiMenu.dari(semua);
+          // Yang ada komentarnya ditaruh di depan.
+          final tampil = [
+            ...semua.where((u) => u.komentar.isNotEmpty),
+            ...semua.where((u) => u.komentar.isEmpty),
+          ].take(10).toList();
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 10, 4),
+              child: Row(children: [
+                Expanded(child: Text('Kata Pembeli', style: Huruf.judul(20))),
+                TextButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SemuaUlasanKafePage()),
+                  ),
+                  child: Text('Lihat semua', style: Huruf.isi(13, tebal: FontWeight.w700, warna: Warna.karamel)),
+                ),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: Row(children: [
+                const Icon(Icons.star_rounded, color: _kuningBintang, size: 20),
+                const SizedBox(width: 4),
+                Text(n.rataTeks, style: Huruf.isi(15, tebal: FontWeight.w700)),
+                Text('  dari ${n.jumlah} ulasan pembeli', style: Huruf.isi(13, warna: Warna.abu)),
+              ]),
+            ),
+            SizedBox(
+              height: 158,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: tampil.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (context, i) => _KartuUlasanBeranda(tampil[i]),
+              ),
+            ),
+          ]);
+        },
+      );
+}
+
+class _KartuUlasanBeranda extends StatelessWidget {
+  final Ulasan u;
+  const _KartuUlasanBeranda(this.u);
+
+  @override
+  Widget build(BuildContext context) {
+    final m = _cariMenu(u.menuId);
+    return GestureDetector(
+      onTap: m == null ? null : () => bukaDetailMenu(context, m),
+      child: Container(
+        width: 260,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Warna.kartu,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: bayangLembut,
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            if (m != null) ...[
+              GambarMenu(m.gambar, foto: m.foto, ukuran: 40, radius: 10),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(u.menuNama.isEmpty ? (m?.nama ?? 'Menu') : u.menuNama,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: Huruf.isi(13.5, tebal: FontWeight.w700)),
+                BarisBintang(u.bintang, ukuran: 13),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Expanded(
+            child: Text(
+              u.komentar.isEmpty ? 'Memberi ${u.bintang} bintang.' : '"${u.komentar}"',
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: Huruf.isi(13, tinggi: 1.4, warna: u.komentar.isEmpty ? Warna.abu : Warna.teks),
+            ),
+          ),
+          Text('${u.namaSamar} · ${tglPendek(u.dibuat)}', style: Huruf.isi(11.5, warna: Warna.abu)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Semua ulasan dari semua menu, bisa disaring per bintang.
+class SemuaUlasanKafePage extends StatefulWidget {
+  const SemuaUlasanKafePage({super.key});
+
+  @override
+  State<SemuaUlasanKafePage> createState() => _SemuaUlasanKafePageState();
+}
+
+class _SemuaUlasanKafePageState extends State<SemuaUlasanKafePage> {
+  int _saring = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Warna.krem,
+        appBar: AppBar(
+          backgroundColor: Warna.krem,
+          title: Text('Kata Pembeli', style: Huruf.isi(17, tebal: FontWeight.w700)),
+        ),
+        body: ListenableBuilder(
+          listenable: DataKafe.instance,
+          builder: (context, _) {
+            final semua = DataKafe.instance.ulasan;
+            final n = NilaiMenu.dari(semua);
+            final tampil = semua.where((u) {
+              if (_saring == 0) return true;
+              if (_saring == 6) return u.komentar.isNotEmpty;
+              return u.bintang == _saring;
+            }).toList();
+            final pilihan = <(int, String)>[
+              (0, 'Semua'),
+              for (var b = 5; b >= 1; b--) (b, '$b ★ (${n.jumlahPer[b - 1]})'),
+              (6, 'Dengan komentar'),
+            ];
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(20)),
+                  child: _Ringkasan(n),
+                ),
+                const SizedBox(height: 14),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final (k, label) in pilihan)
+                    ChoiceChip(
+                      label: Text(label, style: Huruf.isi(12.5, tebal: FontWeight.w600)),
+                      selected: _saring == k,
+                      selectedColor: Warna.karamelMuda,
+                      side: BorderSide(color: _saring == k ? Warna.karamel : Warna.garis),
+                      onSelected: (_) => setState(() => _saring = k),
+                    ),
+                ]),
+                const SizedBox(height: 6),
+                if (tampil.isEmpty)
+                  const PesanKosong('Belum ada ulasan di pilihan ini.', ikon: Icons.rate_review_outlined)
+                else
+                  for (final u in tampil)
+                    GestureDetector(
+                      onTap: () {
+                        final m = _cariMenu(u.menuId);
+                        if (m != null) bukaDetailMenu(context, m);
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 10),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(16)),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(u.menuNama, style: Huruf.isi(12.5, tebal: FontWeight.w700, warna: Warna.karamel)),
+                          const SizedBox(height: 6),
+                          KartuUlasan(u),
+                        ]),
+                      ),
+                    ),
+              ],
+            );
+          },
         ),
       );
 }

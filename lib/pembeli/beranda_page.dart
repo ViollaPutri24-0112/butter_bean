@@ -13,6 +13,7 @@ import '../widgets/animasi.dart';
 import '../widgets/hiasan.dart';
 import '../widgets/ilustrasi_menu.dart';
 import '../widgets/kartu_menu.dart';
+import '../widgets/ulasan.dart';
 import '../widgets/voucher.dart';
 import 'kabar_sheet.dart';
 import 'keranjang_page.dart';
@@ -158,6 +159,9 @@ class BerandaPage extends StatelessWidget {
                     itemBuilder: (context, i) => Muncul(urutan: i, child: KartuMenuPopuler(populer[i])),
                   ),
                 ),
+
+                // ---------- Kata pembeli (ulasan terbaru) ----------
+                const KataPembeli(),
 
                 // ---------- Poin ----------
                 Padding(
