@@ -9,6 +9,7 @@ import '../services/whatsapp.dart';
 import '../theme/app_theme.dart';
 import '../widgets/hiasan.dart';
 import '../widgets/ui_dasar.dart';
+import '../widgets/ulasan.dart';
 
 // =====================================================================
 //  LAINNYA (admin)
@@ -100,6 +101,15 @@ class LainnyaAdminPage extends StatelessWidget {
                     ? 'Belum ada voucher'
                     : p.daftarPromo.map((x) => '${x.kode} ${x.persen}%').join(', '),
                 onTap: () => _voucher(context, p),
+              ),
+              _Menu(
+                ikon: Icons.rate_review_outlined,
+                judul: 'Ulasan pembeli',
+                sub: DataKafe.instance.ulasan.isEmpty
+                    ? 'Belum ada ulasan'
+                    : '${DataKafe.instance.ulasan.length} ulasan · '
+                        '${DataKafe.instance.ulasan.where((u) => !u.sudahDibalas).length} belum dibalas',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const UlasanAdminPage())),
               ),
               _Menu(
                 ikon: Icons.auto_awesome_outlined,

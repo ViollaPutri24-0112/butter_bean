@@ -185,7 +185,10 @@ class _Ringkasan extends StatelessWidget {
 /// Satu ulasan: inisial, nama samar, bintang, tanggal, komentar.
 class KartuUlasan extends StatelessWidget {
   final Ulasan u;
-  const KartuUlasan(this.u, {super.key});
+
+  /// Admin: tampilkan tombol Balas / Ubah balasan.
+  final bool bisaBalas;
+  const KartuUlasan(this.u, {super.key, this.bisaBalas = false});
 
   @override
   Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -219,6 +222,34 @@ class KartuUlasan extends StatelessWidget {
               const SizedBox(height: 6),
               Text(u.komentar, style: Huruf.isi(13.5, tinggi: 1.45)),
             ],
+            // ---------- Respon Penjual ----------
+            if (u.sudahDibalas) ...[
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: Warna.abuMuda, borderRadius: BorderRadius.circular(10)),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Icon(Icons.storefront_rounded, size: 14, color: Warna.karamel),
+                    const SizedBox(width: 5),
+                    Text('Respon Penjual', style: Huruf.isi(12, tebal: FontWeight.w700, warna: Warna.karamel)),
+                  ]),
+                  const SizedBox(height: 4),
+                  Text(u.balasan, style: Huruf.isi(12.5, tinggi: 1.4)),
+                ]),
+              ),
+            ],
+            if (bisaBalas)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => bukaBalasUlasan(context, u),
+                  icon: Icon(u.sudahDibalas ? Icons.edit_outlined : Icons.reply_rounded, size: 18, color: Warna.karamel),
+                  label: Text(u.sudahDibalas ? 'Ubah balasan' : 'Balas',
+                      style: Huruf.isi(13, tebal: FontWeight.w700, warna: Warna.karamel)),
+                ),
+              ),
           ]),
         ),
       ]);
@@ -618,6 +649,125 @@ class _SemuaUlasanKafePageState extends State<SemuaUlasanKafePage> {
                           KartuUlasan(u),
                         ]),
                       ),
+                    ),
+              ],
+            );
+          },
+        ),
+      );
+}
+
+// ---------------------------------------------------------------------
+//  Admin: balas ulasan & halaman Ulasan pembeli
+// ---------------------------------------------------------------------
+
+Future<void> bukaBalasUlasan(BuildContext context, Ulasan u) async {
+  final teks = TextEditingController(text: u.balasan);
+  final simpan = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text('Balas ulasan ${u.namaSamar}', style: Huruf.isi(17, tebal: FontWeight.w700)),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          BarisBintang(u.bintang, ukuran: 14),
+          const SizedBox(width: 8),
+          Expanded(child: Text(u.menuNama, style: Huruf.isi(12.5, warna: Warna.abu))),
+        ]),
+        if (u.komentar.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text('"${u.komentar}"', style: Huruf.isi(13, tinggi: 1.4)),
+        ],
+        const SizedBox(height: 12),
+        TextField(
+          controller: teks,
+          autofocus: true,
+          maxLength: 300,
+          maxLines: 3,
+          decoration: InputDecoration(
+            hintText: 'Terima kasih kak, ditunggu orderan berikutnya! 🙏',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          style: FilledButton.styleFrom(backgroundColor: Warna.karamel),
+          child: const Text('Kirim balasan'),
+        ),
+      ],
+    ),
+  );
+  if (simpan != true) return;
+  try {
+    await DataKafe.instance.balasUlasan(u, teks.text);
+    if (context.mounted) tampilkanPesan(context, teks.text.trim().isEmpty ? 'Balasan dihapus' : 'Balasan terkirim');
+  } catch (e) {
+    if (context.mounted) tampilkanPesan(context, 'Gagal: $e');
+  }
+}
+
+/// Daftar semua ulasan untuk admin, bisa dibalas satu per satu.
+class UlasanAdminPage extends StatefulWidget {
+  const UlasanAdminPage({super.key});
+
+  @override
+  State<UlasanAdminPage> createState() => _UlasanAdminPageState();
+}
+
+class _UlasanAdminPageState extends State<UlasanAdminPage> {
+  bool _belumSaja = false;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Warna.krem,
+        appBar: AppBar(
+          backgroundColor: Warna.krem,
+          title: Text('Ulasan pembeli', style: Huruf.isi(17, tebal: FontWeight.w700)),
+        ),
+        body: ListenableBuilder(
+          listenable: DataKafe.instance,
+          builder: (context, _) {
+            final semua = DataKafe.instance.ulasan;
+            final tampil = _belumSaja ? semua.where((u) => !u.sudahDibalas).toList() : semua;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(20)),
+                  child: _Ringkasan(NilaiMenu.dari(semua)),
+                ),
+                const SizedBox(height: 12),
+                Wrap(spacing: 8, children: [
+                  ChoiceChip(
+                    label: Text('Semua (${semua.length})', style: Huruf.isi(12.5, tebal: FontWeight.w600)),
+                    selected: !_belumSaja,
+                    selectedColor: Warna.karamelMuda,
+                    onSelected: (_) => setState(() => _belumSaja = false),
+                  ),
+                  ChoiceChip(
+                    label: Text('Belum dibalas (${semua.where((u) => !u.sudahDibalas).length})',
+                        style: Huruf.isi(12.5, tebal: FontWeight.w600)),
+                    selected: _belumSaja,
+                    selectedColor: Warna.karamelMuda,
+                    onSelected: (_) => setState(() => _belumSaja = true),
+                  ),
+                ]),
+                if (tampil.isEmpty)
+                  const PesanKosong('Belum ada ulasan di sini.', ikon: Icons.rate_review_outlined)
+                else
+                  for (final u in tampil)
+                    Container(
+                      margin: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.fromLTRB(14, 14, 8, 4),
+                      decoration: BoxDecoration(color: Warna.kartu, borderRadius: BorderRadius.circular(16)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(u.menuNama, style: Huruf.isi(12.5, tebal: FontWeight.w700, warna: Warna.karamel)),
+                        const SizedBox(height: 6),
+                        KartuUlasan(u, bisaBalas: true),
+                      ]),
                     ),
               ],
             );

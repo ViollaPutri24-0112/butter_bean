@@ -377,6 +377,14 @@ class DataKafe extends ChangeNotifier {
 
   bool get adaDataContoh => ulasan.any((u) => u.contoh);
 
+  /// Admin membalas ulasan ([teks] kosong = hapus balasan).
+  Future<void> balasUlasan(Ulasan u, String teks) => _ulasan.doc(u.id).update({
+        'balasan': teks.trim(),
+        'dibalasPada': DateTime.now().millisecondsSinceEpoch,
+      });
+
+  int get ulasanBelumDibalas => ulasan.where((u) => !u.sudahDibalas && !u.contoh).length;
+
   /// Mengisi 3–6 ulasan contoh per menu.
   Future<void> isiDataContoh() async {
     final b = _db.batch();

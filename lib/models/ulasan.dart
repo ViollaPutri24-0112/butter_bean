@@ -18,6 +18,10 @@ class Ulasan {
   /// Ulasan contoh dari tombol admin "Isi data contoh" (diberi label).
   final bool contoh;
 
+  /// Balasan kafe ("Respon Penjual" seperti di Shopee).
+  final String balasan;
+  final DateTime? dibalasPada;
+
   const Ulasan({
     this.id = '',
     required this.menuId,
@@ -29,7 +33,11 @@ class Ulasan {
     required this.pesananId,
     required this.dibuat,
     this.contoh = false,
+    this.balasan = '',
+    this.dibalasPada,
   });
+
+  bool get sudahDibalas => balasan.trim().isNotEmpty;
 
   /// Nama disamarkan seperti di Shopee: "gina" -> "g***a".
   String get namaSamar {
@@ -49,6 +57,7 @@ class Ulasan {
         'pesananId': pesananId,
         'dibuat': dibuat.millisecondsSinceEpoch,
         if (contoh) 'contoh': true,
+        if (balasan.isNotEmpty) 'balasan': balasan,
       };
 
   factory Ulasan.dariMap(Map<String, dynamic> m, {required String id}) => Ulasan(
@@ -62,6 +71,10 @@ class Ulasan {
         pesananId: m['pesananId'] as String? ?? '',
         dibuat: DateTime.fromMillisecondsSinceEpoch((m['dibuat'] as num?)?.toInt() ?? 0),
         contoh: m['contoh'] as bool? ?? false,
+        balasan: m['balasan'] as String? ?? '',
+        dibalasPada: (m['dibalasPada'] as num?) == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch((m['dibalasPada'] as num).toInt()),
       );
 }
 

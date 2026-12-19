@@ -247,6 +247,11 @@ service cloud.firestore {
                          == request.auth.uid
                     && get(/databases/$(database)/documents/bb_pesanan/$(request.resource.data.pesananId)).data.status
                          == 'selesai';
+      // admin membalas ulasan ("Respon Penjual")
+      allow update: if bbAdmin()
+                    && hanyaUbah(['balasan', 'dibalasPada'])
+                    && request.resource.data.balasan is string
+                    && request.resource.data.balasan.size() <= 300;
       allow delete: if bbAdmin();
     }
 
