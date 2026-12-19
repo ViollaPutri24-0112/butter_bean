@@ -3,7 +3,7 @@
 # ☕🥐 Butter & Bean
 
 **Aplikasi kafe roti, kue, dan kopi.**
-Pilih menu, atur kopimu sendiri, pesan untuk diambil atau diantar, lacak pesanan, dan kumpulkan poin.
+Pilih menu, atur kopimu sendiri, pesan untuk diambil atau diantar kurir, lacak di peta, beri ulasan, dan kumpulkan poin.
 
 ### 🌐 [Coba aplikasinya di sini](https://viollaputri24-0112.github.io/butter_bean/)
 
@@ -12,6 +12,14 @@ Pilih menu, atur kopimu sendiri, pesan untuk diambil atau diantar, lacak pesanan
 Bisa dibuka di HP maupun laptop tanpa instal apa pun.
 Daftar pakai **email** atau **akun Google**.
 
+<br>
+
+<img src="docs/login.png" width="250" alt="Halaman masuk">&nbsp;&nbsp;
+<img src="docs/beranda.png" width="250" alt="Beranda">&nbsp;&nbsp;
+<img src="docs/detail.png" width="250" alt="Detail menu">
+
+<sub>Halaman masuk · Beranda · Detail menu & Penilaian Produk</sub>
+
 </div>
 
 ---
@@ -19,36 +27,55 @@ Daftar pakai **email** atau **akun Google**.
 ## ✨ Fitur
 
 ### 🧑 Pembeli
-- **Beranda**: sapaan sesuai waktu, pencarian, banner promo, *Populer sekarang*, kartu poin, kategori, dan voucher
-- **Menu** per kategori: Kopi, Non-kopi, Roti, Kue, Camilan
+- **Beranda**: sapaan sesuai waktu, pencarian, banner promo, *Populer sekarang*, *Kata Pembeli*, kartu poin, kategori, dan voucher
+- **Menu dengan foto asli** per kategori: Kopi, Non-kopi, Roti, Kue, Camilan
 - **Atur pesanan sendiri**: ukuran S/M/L, suhu, susu (oat, almond), tingkat manis, extra shot, sirup, whipped cream
 - **Keranjang & checkout**: ambil sendiri atau diantar, voucher, tukar poin, catatan untuk barista
 - 💳 **Bayar online (simulasi)**: QRIS, transfer bank (BCA, BRI, Mandiri, BNI, BSI), dan e-wallet (GoPay, OVO, DANA, ShopeePay, LinkAja)
-- 📍 **Lacak pesanan**: perkiraan waktu, tahapan, dan animasi cangkir beruap / motor pengantar
-- ⭐ **Butter Points**: 1 poin tiap belanja Rp1.000, ditukar dengan potongan harga
-- ❤️ Menu favorit, 🔔 pemberitahuan, ⭐ beri nilai, dan tombol **Pesan lagi**
+- 🗺️ **Lacak pesanan di peta asli** (OpenStreetMap): rute jalan dari kafe ke rumah, jarak, perkiraan waktu, dan motor kurir yang bergerak
+- ⭐ **Ulasan ala Shopee**: bintang + komentar per menu setelah pesanan selesai, rata-rata nilai di kartu menu, dan halaman *Penilaian Produk*
+- 🪙 **Butter Points**: 1 poin tiap belanja Rp1.000, ditukar dengan potongan harga
+- ❤️ Menu favorit, 🔔 pemberitahuan, dan tombol **Pesan lagi**
+
+### 🛵 Kurir
+- Melihat **antaran tersedia** dan mengambilnya sendiri, atau ditugaskan admin
+- Alamat pembeli (buka di Google Maps), chat WhatsApp, pengingat **tagih tunai**
+- Tombol **Ambil pesanan → Sudah sampai**, poin pembeli otomatis bertambah
+- Ringkasan antaran & uang tunai hari ini, dan riwayat antaran
 
 ### 🛠️ Admin
 - Pesanan masuk per status, dengan ringkasan pendapatan hari ini
-- Ubah status: *Terima & siapkan → Siap → Diantar → Selesai*, lalu poin pembeli otomatis bertambah
-- Konfirmasi pembayaran online, tandai lunas, dan kirim ringkasan pesanan lewat WhatsApp
-- **Kelola menu**: tambah, ubah harga, pilih gambar, tandai habis atau populer
+- Ubah status: *Terima & siapkan → Siap → Diantar → Selesai*
+- Pilih kurir, konfirmasi pembayaran online, tandai lunas, kirim ringkasan lewat WhatsApp
+- **Kelola menu**: tambah, ubah harga, foto, tandai habis atau populer
 - **Rekap**: harian / bulanan, grafik 7 hari, menu terlaris, rata-rata nilai, dan 📊 **download laporan PDF**
-- Profil kafe, nomor WhatsApp, ongkir, voucher promo, dan kelola akun
+- Profil kafe, jam buka, ongkir, voucher promo, kelola akun (pembeli / kurir / admin)
+- **Isi data contoh**: ulasan contoh berlabel *"Contoh"* untuk presentasi, bisa dihapus lagi
 
 ### 🎨 Tampilan
-- Nuansa cokelat kopi & krem, **mode gelap**
-- Layar pembuka beranimasi, 3 halaman perkenalan
-- Semua gambar menu **digambar dengan kode** (tanpa foto), jadi ringan dan bebas hak cipta
-- Di laptop, aplikasi tampil di dalam **bingkai HP**
+- Tema **cerah** oranye-krem dengan foto asli, dan **mode gelap**
+- Layar pembuka beranimasi, halaman masuk dengan foto, layar *"Sedang masuk..."*
+- Di laptop, aplikasi bisa tampil di dalam **bingkai HP**
 
 ---
 
 ## 🔄 Alur pesanan
 
 ```
-Pembeli pesan ─▶ Admin terima ─▶ Disiapkan ─▶ Siap ─▶ (Diantar) ─▶ Selesai ─▶ +poin ⭐
+Pembeli pesan ─▶ Admin terima ─▶ Disiapkan ─▶ Siap ─▶ Kurir ambil ─▶ Diantar ─▶ Sampai ─▶ +poin 🪙 ─▶ Ulasan ⭐
 ```
+
+---
+
+## 👥 Peran akun
+
+| Peran | Yang bisa dilakukan |
+|---|---|
+| **Pembeli** | Pesan, bayar, lacak, beri ulasan, tukar poin |
+| **Kurir** | Ambil antaran, antar, tandai sudah sampai |
+| **Admin** | Kelola pesanan, menu, kurir, voucher, rekap & laporan |
+
+Akun baru otomatis menjadi **pembeli**. Admin mengubah peran lewat **Lainnya → Kelola akun**.
 
 ---
 
@@ -60,6 +87,8 @@ Pembeli pesan ─▶ Admin terima ─▶ Disiapkan ─▶ Siap ─▶ (Diantar) 
 | Login | **Firebase Authentication** (email & Google) |
 | Database | **Cloud Firestore**, koleksi berawalan `bb_` |
 | Keamanan | `firestore.rules`, tiap peran hanya bisa mengakses datanya sendiri |
+| Peta | `flutter_map` + **OpenStreetMap**, rute dari OSRM, alamat dari Nominatim |
+| Foto menu | [Unsplash](https://unsplash.com) (gratis dipakai) |
 | PDF & QR | paket `pdf`, `printing`, `qr_flutter` |
 | Web online | **GitHub Pages**, otomatis lewat GitHub Actions |
 
@@ -73,13 +102,14 @@ Pembeli pesan ─▶ Admin terima ─▶ Disiapkan ─▶ Siap ─▶ (Diantar) 
 ```
 lib/
 ├── main.dart              ← memilih tampilan sesuai peran akun
-├── theme/                 ← warna cokelat-krem, huruf, ukuran layar
-├── models/                ← akun, menu, pesanan, pengaturan
-├── data/                  ← menu bawaan, format tanggal
-├── services/              ← login, data Firestore, keranjang, WhatsApp, laporan PDF
-├── widgets/               ← ilustrasi menu, hiasan, voucher, bingkai HP, komponen dasar
+├── theme/                 ← warna, huruf, ukuran layar
+├── models/                ← akun, menu, pesanan, ulasan, pengaturan
+├── data/                  ← menu bawaan, foto bawaan, format tanggal
+├── services/              ← login, data Firestore, peta, keranjang, WhatsApp, laporan PDF
+├── widgets/               ← kartu menu, ulasan, peta, motor kurir, voucher, bingkai HP
 ├── pages/                 ← layar pembuka, perkenalan, masuk
-├── pembeli/               ← PEMBELI: beranda, menu, keranjang, lacak, poin, akun
+├── pembeli/               ← PEMBELI: beranda, menu, keranjang, bayar, lacak, poin, akun
+├── kurir/                 ← KURIR: antaran, riwayat, akun
 └── admin/                 ← ADMIN: pesanan, menu, rekap, lainnya
 ```
 
@@ -92,11 +122,8 @@ flutter pub get
 flutter run -d chrome
 ```
 
-**Menjadi admin:** pemilik KILAP otomatis menjadi admin Butter & Bean.
-Peran akun lain diubah dari aplikasi lewat **Lainnya → Kelola akun**.
-
 ---
 
 <div align="center">
-Dibuat oleh <b>Violla Putri</b> · 2026
+Dibuat oleh <b>Violla Putri</b> · Universitas Putra Indonesia YPTK Padang · 2026
 </div>
