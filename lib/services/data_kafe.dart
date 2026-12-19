@@ -337,6 +337,82 @@ class DataKafe extends ChangeNotifier {
     await b.commit();
   }
 
+  // ------------------------------------------------------------------
+  //  Data contoh (khusus admin): ulasan berlabel "Contoh"
+  // ------------------------------------------------------------------
+
+  static const _namaContoh = ['Rani', 'Dimas', 'Sari', 'Fajar', 'Ayu', 'Bima', 'Nadia', 'Yoga', 'Putri', 'Rizky'];
+  static const _komentarContoh = {
+    Kategori.kopi: [
+      'Kopinya wangi, manisnya pas.',
+      'Enak banget, bakal pesan lagi!',
+      'Creamy dan nggak terlalu pahit.',
+      'Sampai masih hangat, mantap.',
+      '',
+    ],
+    Kategori.nonKopi: [
+      'Seger dan nggak bikin eneg.',
+      'Rasanya kerasa banget, suka!',
+      'Pas buat sore-sore.',
+      '',
+    ],
+    Kategori.roti: [
+      'Masih hangat waktu sampai!',
+      'Lembut dan buttery banget.',
+      'Renyah di luar, lembut di dalam.',
+      '',
+    ],
+    Kategori.kue: [
+      'Manisnya pas, teksturnya lembut.',
+      'Cocok buat teman ngopi.',
+      'Potongannya besar, worth it.',
+      '',
+    ],
+    Kategori.camilan: [
+      'Renyah, porsinya pas.',
+      'Enak buat ngemil sambil kerja.',
+      '',
+    ],
+  };
+
+  bool get adaDataContoh => ulasan.any((u) => u.contoh);
+
+  /// Mengisi 3–6 ulasan contoh per menu.
+  Future<void> isiDataContoh() async {
+    final b = _db.batch();
+    final sekarang = DateTime.now();
+    const bintang = [5, 5, 4, 5, 4, 5, 3, 5];
+    for (final (mi, m) in menu.indexed) {
+      final komentar = _komentarContoh[m.kategori] ?? const ['Enak!', ''];
+      final jumlah = 3 + (m.nama.length + mi) % 4;
+      for (var i = 0; i < jumlah; i++) {
+        final u = Ulasan(
+          menuId: m.id,
+          menuNama: m.nama,
+          uid: 'contoh',
+          nama: _namaContoh[(mi * 3 + i) % _namaContoh.length],
+          bintang: bintang[(mi + i) % bintang.length],
+          komentar: komentar[(mi + i) % komentar.length],
+          pesananId: 'contoh',
+          dibuat: sekarang.subtract(Duration(days: 1 + (mi * 7 + i * 5) % 50, hours: i * 3)),
+          contoh: true,
+        );
+        b.set(_ulasan.doc('contoh_${m.id}_$i'), u.keMap());
+      }
+    }
+    await b.commit();
+  }
+
+  /// Menghapus semua ulasan contoh.
+  Future<void> hapusDataContoh() async {
+    final s = await _ulasan.where('contoh', isEqualTo: true).get();
+    final b = _db.batch();
+    for (final d in s.docs) {
+      b.delete(d.reference);
+    }
+    await b.commit();
+  }
+
   /// Kurir mengambil sendiri antaran yang belum ada kurirnya.
   Future<void> kurirKlaim(Pesanan p) {
     final a = _akunAktif!;

@@ -15,6 +15,9 @@ class Ulasan {
   final String pesananId;
   final DateTime dibuat;
 
+  /// Ulasan contoh dari tombol admin "Isi data contoh" (diberi label).
+  final bool contoh;
+
   const Ulasan({
     this.id = '',
     required this.menuId,
@@ -25,6 +28,7 @@ class Ulasan {
     this.komentar = '',
     required this.pesananId,
     required this.dibuat,
+    this.contoh = false,
   });
 
   /// Nama disamarkan seperti di Shopee: "gina" -> "g***a".
@@ -44,6 +48,7 @@ class Ulasan {
         'komentar': komentar,
         'pesananId': pesananId,
         'dibuat': dibuat.millisecondsSinceEpoch,
+        if (contoh) 'contoh': true,
       };
 
   factory Ulasan.dariMap(Map<String, dynamic> m, {required String id}) => Ulasan(
@@ -56,6 +61,7 @@ class Ulasan {
         komentar: m['komentar'] as String? ?? '',
         pesananId: m['pesananId'] as String? ?? '',
         dibuat: DateTime.fromMillisecondsSinceEpoch((m['dibuat'] as num?)?.toInt() ?? 0),
+        contoh: m['contoh'] as bool? ?? false,
       );
 }
 

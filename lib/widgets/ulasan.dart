@@ -43,24 +43,30 @@ class BintangMenu extends StatelessWidget {
   final String menuId;
   final double ukuran;
   final String? tambahan;
-  const BintangMenu(this.menuId, {super.key, this.ukuran = 12, this.tambahan});
+
+  /// Teks berwarna emas (seperti di kartu menu Shopee).
+  final bool emas;
+  const BintangMenu(this.menuId, {super.key, this.ukuran = 12, this.tambahan, this.emas = false});
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: DataKafe.instance,
         builder: (context, _) {
           final n = DataKafe.instance.nilaiMenu(menuId);
+          final pisah = emas ? '  •  ' : ' · ';
+          final warnaTeks = emas ? const Color(0xFFA8740F) : Warna.abu;
           return Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.star_rounded, size: ukuran + 3, color: n.jumlah == 0 ? Warna.samar : _kuningBintang),
+            Icon(Icons.star_rounded,
+                size: ukuran + 3, color: n.jumlah == 0 && !emas ? Warna.samar : _kuningBintang),
             const SizedBox(width: 2),
             Flexible(
               child: Text(
                 n.jumlah == 0
-                    ? 'Baru${tambahan == null ? '' : ' · $tambahan'}'
-                    : '${n.rataTeks} (${n.jumlah})${tambahan == null ? '' : ' · $tambahan'}',
+                    ? 'Baru${tambahan == null ? '' : '$pisah$tambahan'}'
+                    : '${n.rataTeks} (${n.jumlah})${tambahan == null ? '' : '$pisah$tambahan'}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Huruf.isi(ukuran, tebal: FontWeight.w600, warna: Warna.abu),
+                style: Huruf.isi(ukuran, tebal: FontWeight.w600, warna: warnaTeks),
               ),
             ),
           ]);
@@ -192,7 +198,17 @@ class KartuUlasan extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(u.namaSamar, style: Huruf.isi(13.5, tebal: FontWeight.w600)),
+            Row(children: [
+              Flexible(child: Text(u.namaSamar, style: Huruf.isi(13.5, tebal: FontWeight.w600))),
+              if (u.contoh) ...[
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(color: Warna.abuMuda, borderRadius: BorderRadius.circular(6)),
+                  child: Text('Contoh', style: Huruf.isi(10, tebal: FontWeight.w700, warna: Warna.abu)),
+                ),
+              ],
+            ]),
             const SizedBox(height: 2),
             Row(children: [
               BarisBintang(u.bintang, ukuran: 13),

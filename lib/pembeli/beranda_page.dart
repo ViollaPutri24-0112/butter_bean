@@ -150,10 +150,10 @@ class BerandaPage extends StatelessWidget {
                 // ---------- Populer ----------
                 _Judul('Populer sekarang', aksi: 'Lihat semua', onAksi: () => bukaTabPembeli(TabPembeli.menu)),
                 SizedBox(
-                  height: 232,
+                  height: 306,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
                     itemCount: populer.length,
                     separatorBuilder: (_, __) => const SizedBox(width: 12),
                     itemBuilder: (context, i) => Muncul(urutan: i, child: KartuMenuPopuler(populer[i])),

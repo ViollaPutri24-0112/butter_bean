@@ -233,6 +233,8 @@ service cloud.firestore {
     // dari pemilik pesanan yang sudah selesai. Tidak bisa diubah.
     match /bb_ulasan/{id} {
       allow read: if bbAktif();
+      // admin: ulasan contoh berlabel (tombol "Isi data contoh")
+      allow create: if bbAdmin() && request.resource.data.get('contoh', false) == true;
       allow create: if bbAktif()
                     && request.resource.data.uid == request.auth.uid
                     && id == request.resource.data.pesananId + '_' + request.resource.data.menuId

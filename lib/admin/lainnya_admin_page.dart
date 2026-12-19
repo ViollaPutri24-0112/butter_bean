@@ -102,6 +102,33 @@ class LainnyaAdminPage extends StatelessWidget {
                 onTap: () => _voucher(context, p),
               ),
               _Menu(
+                ikon: Icons.auto_awesome_outlined,
+                judul: DataKafe.instance.adaDataContoh ? 'Hapus data contoh' : 'Isi data contoh',
+                sub: DataKafe.instance.adaDataContoh
+                    ? 'Ulasan contoh sedang tampil. Tekan untuk menghapus semuanya.'
+                    : 'Isi ulasan contoh (berlabel "Contoh") di tiap menu untuk presentasi',
+                onTap: () async {
+                  final hapus = DataKafe.instance.adaDataContoh;
+                  final ok = await konfirmasi(
+                    context,
+                    hapus ? 'Hapus ulasan contoh?' : 'Isi data contoh?',
+                    hapus
+                        ? 'Semua ulasan berlabel "Contoh" akan dihapus. Ulasan asli pembeli tetap aman.'
+                        : 'Setiap menu akan diberi 3–6 ulasan contoh berlabel "Contoh". Bisa dihapus lagi kapan saja.',
+                    ya: hapus ? 'Hapus' : 'Isi sekarang',
+                  );
+                  if (!ok) return;
+                  try {
+                    hapus ? await DataKafe.instance.hapusDataContoh() : await DataKafe.instance.isiDataContoh();
+                    if (context.mounted) {
+                      tampilkanPesan(context, hapus ? 'Ulasan contoh dihapus' : 'Data contoh terisi ⭐');
+                    }
+                  } catch (e) {
+                    if (context.mounted) tampilkanPesan(context, 'Gagal: $e');
+                  }
+                },
+              ),
+              _Menu(
                 ikon: Icons.manage_accounts_outlined,
                 judul: 'Kelola akun',
                 sub: 'Jadikan admin, pembeli, atau nonaktif',

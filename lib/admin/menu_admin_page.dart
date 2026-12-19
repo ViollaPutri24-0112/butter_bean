@@ -167,6 +167,7 @@ void ubahMenuSheet(BuildContext context, Menu? lama) {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: const InputDecoration(labelText: 'Harga', prefixText: 'Rp ', border: OutlineInputBorder()),
               ),
+
               const SizedBox(height: 10),
               TextField(
                 controller: deskripsi,
@@ -242,6 +243,7 @@ void ubahMenuSheet(BuildContext context, Menu? lama) {
                     foto: foto.text.trim(),
                     populer: populer,
                     tersedia: lama?.tersedia ?? true,
+                    stok: lama?.stok ?? 0,
                   ));
                   Navigator.pop(ctx);
                   tampilkanPesan(context, 'Menu disimpan');

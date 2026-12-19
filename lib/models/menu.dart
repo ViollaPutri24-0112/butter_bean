@@ -53,6 +53,9 @@ class Menu {
   final bool populer;
   final bool tersedia;
 
+  /// Jumlah stok yang ditampilkan di kartu menu (0 = tidak ditampilkan).
+  final int stok;
+
   const Menu({
     required this.id,
     required this.nama,
@@ -63,6 +66,7 @@ class Menu {
     this.foto = '',
     this.populer = false,
     this.tersedia = true,
+    this.stok = 0,
   });
 
   bool get minuman => Kategori.minuman(kategori);
@@ -76,6 +80,7 @@ class Menu {
         'foto': foto,
         'populer': populer,
         'tersedia': tersedia,
+        'stok': stok,
       };
 
   factory Menu.dariMap(Map<String, dynamic> m, {required String id}) => Menu(
@@ -89,6 +94,7 @@ class Menu {
         foto: m['foto'] as String? ?? '$id.jpg',
         populer: m['populer'] as bool? ?? false,
         tersedia: m['tersedia'] as bool? ?? true,
+        stok: (m['stok'] as num?)?.toInt() ?? 0,
       );
 
   Menu salin({
@@ -100,6 +106,7 @@ class Menu {
     String? foto,
     bool? populer,
     bool? tersedia,
+    int? stok,
   }) =>
       Menu(
         id: id,
@@ -111,6 +118,7 @@ class Menu {
         foto: foto ?? this.foto,
         populer: populer ?? this.populer,
         tersedia: tersedia ?? this.tersedia,
+        stok: stok ?? this.stok,
       );
 }
 

@@ -69,46 +69,59 @@ class TombolTambah extends StatelessWidget {
       );
 }
 
-/// Kartu menu tegak (dipakai di "Populer sekarang").
+/// Kartu menu tegak (dipakai di "Populer sekarang"), gaya marketplace:
+/// foto penuh di atas, nama, kategori, ★ nilai (jumlah ulasan), harga.
 class KartuMenuPopuler extends StatelessWidget {
   final Menu menu;
   const KartuMenuPopuler(this.menu, {super.key});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: () => bukaDetailMenu(context, menu),
-        child: Container(
-          width: 150,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Warna.kartu,
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: bayangLembut,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(children: [
-                GambarMenu(menu.gambar, foto: menu.foto, ukuran: 130, radius: 16),
-                Positioned(top: 6, right: 6, child: TombolFavorit(menu.id, ukuran: 16)),
-              ]),
-              const SizedBox(height: 8),
-              Text(menu.nama,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: Huruf.isi(14, tebal: FontWeight.w700)),
-              const SizedBox(height: 2),
-              BintangMenu(menu.id, ukuran: 11.5, tambahan: menu.kategori),
-              const SizedBox(height: 6),
-              Row(children: [
-                Expanded(
-                  child: Text(rupiah(menu.harga),
-                      style: Huruf.isi(14, tebal: FontWeight.w700, warna: Warna.kopi)),
-                ),
-                TombolTambah(onTap: () => bukaDetailMenu(context, menu), ukuran: 28),
-              ]),
-            ],
-          ),
+  Widget build(BuildContext context) {
+    final cadangan = Container(
+      color: Warna.kopiMuda,
+      alignment: Alignment.center,
+      child: GambarMenu(menu.gambar, ukuran: 110, radius: 0),
+    );
+    return GestureDetector(
+      onTap: () => bukaDetailMenu(context, menu),
+      child: Container(
+        width: 190,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Warna.kartu,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: Warna.garis),
+          boxShadow: bayangLembut,
         ),
-      );
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(children: [
+              SizedBox(
+                height: 150,
+                width: double.infinity,
+                child: menu.foto.trim().isEmpty ? cadangan : FotoMenu(menu.foto, cadangan: cadangan),
+              ),
+              Positioned(top: 10, right: 10, child: TombolFavorit(menu.id, ukuran: 18)),
+            ]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(menu.nama,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: Huruf.isi(15.5, tebal: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(menu.kategori, maxLines: 1, style: Huruf.isi(12.5, warna: Warna.abu)),
+                const SizedBox(height: 6),
+                BintangMenu(menu.id, ukuran: 12.5, emas: true),
+                const SizedBox(height: 8),
+                Text(rupiah(menu.harga), style: Huruf.isi(18, tebal: FontWeight.w700, warna: Warna.karamel)),
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Baris menu mendatar (dipakai di halaman Menu & Favorit).
@@ -165,7 +178,7 @@ class BarisMenu extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Huruf.isi(12, warna: Warna.abu, tinggi: 1.35)),
                     const SizedBox(height: 4),
-                    BintangMenu(menu.id),
+                    BintangMenu(menu.id, emas: true),
                     const SizedBox(height: 4),
                     Row(children: [
                       Expanded(
